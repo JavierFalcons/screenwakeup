@@ -538,7 +538,7 @@ var active=false,wakeLock=null,videoFb=null,startTime=null,tickId=null,selectedM
 var dot=document.getElementById('dot'),cardTitle=document.getElementById('cardTitle'),cardStat=document.getElementById('cardStatus'),toggleBtn=document.getElementById('toggleBtn'),timerTxt=document.getElementById('timerTxt'),sessionClock=document.getElementById('sessionClock'),progWrap=document.getElementById('progWrap'),progBar=document.getElementById('progBar'),durBtns=document.querySelectorAll('.dur-btn');
 function fmt(ms){var s=Math.floor(ms/1000);var h=String(Math.floor(s/3600)).padStart(2,'0');var m=String(Math.floor((s%3600)/60)).padStart(2,'0');var sec=String(s%60).padStart(2,'0');return h+':'+m+':'+sec;}
 durBtns.forEach(function(b){b.addEventListener('click',function(){if(active)return;durBtns.forEach(function(x){x.classList.remove('sel');});b.classList.add('sel');selectedMin=parseInt(b.dataset.min);durationMs=selectedMin*60000;});});
-function mkSilentVideo(){var v=document.createElement('video');v.setAttribute('playsinline','');v.muted=true;v.loop=true;v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;top:0;left:0;';var c=document.createElement('canvas');c.width=2;c.height=2;c.getContext('2d').fillRect(0,0,2,2);if(c.captureStream)v.srcObject=c.captureStream(1);document.body.appendChild(v);v.play().catch(function(){});return v;}
+function mkSilentVideo(){var v=document.createElement('video');v.setAttribute('playsinline','');v.muted=true;v.loop=!SAFARI_MEDIA;v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;top:0;left:0;';var c=document.createElement('canvas');c.width=2;c.height=2;c.getContext('2d').fillRect(0,0,2,2);if(c.captureStream){var fs=c.captureStream(1);v.srcObject=fs;keepAwakeAudio(fs,v,true);}document.body.appendChild(v);v.play().catch(function(){});return v;}
 function startTimer(){startTime=Date.now();if(durationMs>0){progWrap.classList.add('vis');progBar.style.transition='none';progBar.style.transform='scaleX(1)';requestAnimationFrame(function(){requestAnimationFrame(function(){progBar.style.transition='transform '+(durationMs/1000)+'s linear';progBar.style.transform='scaleX(0)';});});}
 tickId=setInterval(function(){var elapsed=Date.now()-startTime;if(durationMs>0){if(elapsed>=durationMs){deactivate(true);return;}timerTxt.textContent=fmt(durationMs-elapsed)+' '+T.timerLeft;}else{timerTxt.textContent=T.timerActive+' '+fmt(elapsed);}},1000);}
 function stopTimer(){clearInterval(tickId);timerTxt.textContent='';progWrap.classList.remove('vis');progBar.style.transition='none';progBar.style.transform='scaleX(1)';}
@@ -562,18 +562,23 @@ document.addEventListener('visibilitychange',function(){
 if(active&&document.visibilityState==='hidden')hiddenWhileActive=true;
 if(active&&document.visibilityState==='visible'){
 if('wakeLock'in navigator&&!wakeLock){navigator.wakeLock.request('screen').then(function(w){wakeLock=w;sentinels.push(w);watchRelease(w);}).catch(function(){});}
-if(hiddenWhileActive){hiddenWhileActive=false;lockLostCount++;if(lockLostCount<=2){cardStat.textContent=LOCK_LOST;track('lock_lost_hidden',{page:'/ru/',n:lockLostCount});setTimeout(function(){if(active)cardStat.textContent=T.statusOn;},8000);}if(lockLostCount>=2)showLockCta();}
+if(hiddenWhileActive){hiddenWhileActive=false;if(pipIsOpen())return;lockLostCount++;if(lockLostCount<=2){cardStat.textContent=LOCK_LOST;track('lock_lost_hidden',{page:'/ru/',n:lockLostCount});setTimeout(function(){if(active)cardStat.textContent=T.statusOn;},8000);}if(lockLostCount>=2)showLockCta();}
 }
 });
 var pipVideo=null,pipTick=null,pipDraw=null;
 function pipSupported(){if(!HTMLCanvasElement.prototype.captureStream)return false;var v=HTMLVideoElement.prototype;return !!(document.pictureInPictureEnabled&&v.requestPictureInPicture)||typeof v.webkitSetPresentationMode==='function';}
 function pipCleanup(){clearInterval(pipTick);if(pipVideo){pipVideo.pause();pipVideo.srcObject=null;pipVideo.remove();pipVideo=null;}if(pipBtn){pipBtn.classList.remove('pip-on');pipBtn.textContent='🪟 Плавающее мини-окно';}}
+/* Safari: muted media never prevents display sleep and the tab's wake lock dies when the tab is hidden; a silent audio track + unmuted playback keeps the Mac awake while the mini window is open (pmset-verified, Dec 2026). */
+var SAFARI_MEDIA=/AppleWebKit/i.test(navigator.userAgent)&&!/Chrome|Chromium|Edg|OPR|CriOS|FxiOS/i.test(navigator.userAgent)&&!('documentPictureInPicture' in window);var silentAC=null;
+function keepAwakeAudio(stream,video,unmuteNow){if(!SAFARI_MEDIA)return;try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!silentAC)silentAC=new AC();var dst=silentAC.createMediaStreamDestination(),osc=silentAC.createOscillator(),g=silentAC.createGain();g.gain.value=0;osc.connect(g).connect(dst);osc.start();stream.addTrack(dst.stream.getAudioTracks()[0]);video.loop=false;if(unmuteNow){video.muted=false;video.volume=0.01;}if(silentAC.state!=='running')silentAC.resume().catch(function(){});}catch(_){}}
+function pipUnmute(){if(!SAFARI_MEDIA||!pipVideo)return;try{pipVideo.muted=false;pipVideo.volume=0.01;if(silentAC&&silentAC.state!=='running')silentAC.resume().catch(function(){});}catch(_){}}
+function pipIsOpen(){try{return !!document.pictureInPictureElement||!!(pipVideo&&pipVideo.webkitPresentationMode==='picture-in-picture');}catch(_){return false;}}
 function pipWarmup(){
 if(pipVideo)return;
 var c=document.createElement('canvas');c.width=480;c.height=240;var x=c.getContext('2d');
 pipDraw=function(){var on=!!active,cy=120;x.fillStyle='#1E2A78';x.fillRect(0,0,480,240);x.beginPath();x.arc(48,cy,13,0,Math.PI*2);x.fillStyle=on?'#34C759':'rgba(255,255,255,0.35)';x.fill();x.fillStyle='#FFFFFF';x.textAlign='left';x.textBaseline='middle';x.font='700 72px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';x.fillText(new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),88,cy+3);var cx=396,r=62,g=x.createRadialGradient(cx-18,cy-22,6,cx,cy,r);if(on){g.addColorStop(0,'#7BEFA6');g.addColorStop(0.55,'#34C759');g.addColorStop(1,'#1F9D46');}else{g.addColorStop(0,'#4A58C8');g.addColorStop(0.6,'#2B3690');g.addColorStop(1,'#1A2263');}x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle=g;x.fill();x.strokeStyle='#FFFFFF';x.lineWidth=8;x.lineCap='round';x.beginPath();x.moveTo(cx,cy-31);x.lineTo(cx,cy-3);x.stroke();x.beginPath();x.arc(cx,cy+3,26,-Math.PI*0.32,Math.PI*1.32);x.stroke();};
 pipDraw();
-pipVideo=document.createElement('video');pipVideo.muted=true;pipVideo.setAttribute('playsinline','');pipVideo.srcObject=c.captureStream(1);pipVideo.style.cssText='position:fixed;right:0;bottom:0;width:240px;height:120px;opacity:0;pointer-events:none;z-index:-1;';
+pipVideo=document.createElement('video');pipVideo.muted=true;pipVideo.setAttribute('playsinline','');var pipStream=c.captureStream(1);pipVideo.srcObject=pipStream;keepAwakeAudio(pipStream,pipVideo,false);pipVideo.style.cssText='position:fixed;right:0;bottom:0;width:240px;height:120px;opacity:0;pointer-events:none;z-index:-1;';
 document.body.appendChild(pipVideo);
 pipVideo.play().catch(function(){});
 pipTick=setInterval(pipDraw,1000);
@@ -585,7 +590,7 @@ if(pipVideo&&pipVideo.webkitPresentationMode==='picture-in-picture'){pipVideo.we
 try{
 pipWarmup();
 var p;
-if(pipVideo.requestPictureInPicture){p=pipVideo.requestPictureInPicture();}
+pipUnmute();if(pipVideo.requestPictureInPicture){p=pipVideo.requestPictureInPicture();}
 else if(typeof pipVideo.webkitSetPresentationMode==='function'){p=new Promise(function(res,rej){var go=function(){if(!pipVideo)return rej(new Error('closed while entering PiP'));pipDraw();pipVideo.webkitSetPresentationMode('picture-in-picture');var n=0;(function chk(){if(!pipVideo)return rej(new Error('closed while entering PiP'));if(pipVideo.webkitPresentationMode==='picture-in-picture'){pipVideo.addEventListener('webkitpresentationmodechanged',function(){if(pipVideo&&pipVideo.webkitPresentationMode==='inline')pipCleanup();});return res();}if(++n>20)return rej(new Error('Safari did not open the PiP window'));setTimeout(chk,100);})();};if(pipVideo.readyState>=2){go();}else{var done=false,k=function(){if(done)return;done=true;go();};pipVideo.addEventListener('loadeddata',k,{once:true});setTimeout(k,1200);pipDraw();}});}
 else{throw new Error('NoPiPAPI');}
 p.then(function(){track('pip_enter',{page:'/ru/'});hideLockCta();if(pipBtn){pipBtn.classList.add('pip-on');pipBtn.textContent='✕ Закрыть мини-окно';}}).catch(function(err){pipCleanup();track('pip_error',{page:'/ru/',reason:((err&&err.name)||'unknown')+((err&&err.message)?': '+String(err.message).slice(0,60):'')});});

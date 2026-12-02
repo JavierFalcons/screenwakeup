@@ -1658,11 +1658,11 @@ durBtns.forEach(b => b.addEventListener('click', () => {
 
 function mkSilentVideo() {
   const v = document.createElement('video');
-  v.setAttribute('playsinline',''); v.muted=true; v.loop=true;
+  v.setAttribute('playsinline',''); v.muted=true; v.loop=!SAFARI_MEDIA;
   v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;top:0;left:0;';
   const c = document.createElement('canvas'); c.width=2; c.height=2;
   c.getContext('2d').fillRect(0,0,2,2);
-  if(c.captureStream) v.srcObject = c.captureStream(1);
+  if(c.captureStream){ const fs = c.captureStream(1); v.srcObject = fs; keepAwakeAudio(fs, v, true); }   // activate() runs inside a click, so Safari lets it play unmuted
   document.body.appendChild(v); v.play().catch(()=>{}); return v;
 }
 
@@ -1846,6 +1846,7 @@ document.addEventListener('visibilitychange', async ()=>{
     }
     if(hiddenWhileActive){
       hiddenWhileActive = false;
+      if(pipIsOpen()) return;                            // the floating window kept the screen awake meanwhile
       lockLostCount++;
       if(lockLostCount <= 2){
         cardStat.textContent = LANG[lang].lockLost;
@@ -1874,6 +1875,34 @@ function pipSupported(){
 /* Safari spends the click's user activation on video.play(), so the clock
    video must already be playing BEFORE the click: warm it up on pointerdown/
    hover/focus and let the click do nothing but request the PiP window. */
+/* Safari never prevents display sleep for MUTED media, and it releases the tab's
+   wake lock as soon as the tab is hidden or covered by another window. A playing
+   video that carries an audio track (silent, volume ~0) is what keeps a Mac awake
+   there while the mini window is open or the compatibility fallback runs
+   (verified with pmset, Dec 2026). Chrome/Edge use the Document-PiP bar instead,
+   which holds its own wake lock from an always-visible window. */
+const SAFARI_MEDIA = /AppleWebKit/i.test(navigator.userAgent) && !/Chrome|Chromium|Edg|OPR|CriOS|FxiOS/i.test(navigator.userAgent) && !('documentPictureInPicture' in window);
+let silentAC = null;
+function keepAwakeAudio(stream, video, unmuteNow){
+  if(!SAFARI_MEDIA) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    if(!silentAC) silentAC = new AC();
+    const dst = silentAC.createMediaStreamDestination(), osc = silentAC.createOscillator(), g = silentAC.createGain();
+    g.gain.value = 0; osc.connect(g).connect(dst); osc.start();
+    stream.addTrack(dst.stream.getAudioTracks()[0]);
+    video.loop = false;                                   // WebKit allows sleep for looping media
+    if(unmuteNow){ video.muted = false; video.volume = 0.01; }
+    if(silentAC.state !== 'running') silentAC.resume().catch(()=>{});
+  }catch(_){}
+}
+function pipUnmute(){                                      // called inside the click that opens the window (user activation)
+  if(!SAFARI_MEDIA || !pipVideo) return;
+  try{ pipVideo.muted = false; pipVideo.volume = 0.01; if(silentAC && silentAC.state !== 'running') silentAC.resume().catch(()=>{}); }catch(_){}
+}
+function pipIsOpen(){
+  try{ return !!document.pictureInPictureElement || !!(pipVideo && pipVideo.webkitPresentationMode === 'picture-in-picture') || !!(window.documentPictureInPicture && documentPictureInPicture.window); }catch(_){ return false; }
+}
 function pipWarmup(){
   if(pipVideo) return;
   /* 2:1 instead of 4:1: macOS (Tahoe) gives PiP windows a minimum height, so a
@@ -1906,7 +1935,9 @@ function pipWarmup(){
   pipDraw();
   pipVideo = document.createElement('video');
   pipVideo.muted = true; pipVideo.setAttribute('playsinline', '');
-  pipVideo.srcObject = c.captureStream(1);
+  const pipStream = c.captureStream(1);
+  pipVideo.srcObject = pipStream;
+  keepAwakeAudio(pipStream, pipVideo, false);        // stays muted until the click that opens the window
   pipVideo.style.cssText = 'position:fixed;right:0;bottom:0;width:240px;height:120px;opacity:0;pointer-events:none;z-index:-1;';
   document.body.appendChild(pipVideo);
   pipVideo.play().catch(()=>{});
@@ -1923,6 +1954,7 @@ async function togglePiP(){
     if(document.pictureInPictureElement){ await document.exitPictureInPicture(); return; }
     if(pipVideo && pipVideo.webkitPresentationMode === 'picture-in-picture'){ pipVideo.webkitSetPresentationMode('inline'); return; }
     pipWarmup();
+    pipUnmute();
     if(pipVideo.requestPictureInPicture){
       // No awaits before the request: Safari rejects it once the click's
       // activation is spent (a warmed-up canvas video is ready immediately).
