@@ -591,6 +591,12 @@ p.then(function(){track('pip_enter',{page:'/ru/'});hideLockCta();if(pipBtn){pipB
 var pipBtn=document.getElementById('pipBtn');
 if(pipBtn){if(pipSupported()){pipBtn.addEventListener('click',togglePiP);['pointerdown','mouseenter','focus','touchstart'].forEach(function(ev){pipBtn.addEventListener(ev,pipWarmup,{passive:true});});}else{pipBtn.style.display='none';}}
 addEventListener('pagehide',function(){if(active)track('deactivate_wakelock',{session_sec:sessionStart?Math.floor((Date.now()-sessionStart)/1000):0,expired:false,closed_tab:true,lock_losses:lockLostCount,page:'/ru/'});});
+/* Floating window play/pause = power toggle without closing the window (user request, Dec 2026) */
+try{ if('mediaSession' in navigator){
+var pipPower=function(turnOn){ if(turnOn&&!active){activate();track('pip_power_on',{page:'/ru/'});} else if(!turnOn&&active){deactivate();track('pip_power_off',{page:'/ru/'});} setTimeout(function(){ try{ if(pipVideo&&pipVideo.paused)pipVideo.play().catch(function(){}); if(pipDraw)pipDraw(); }catch(_){} },0); };
+navigator.mediaSession.setActionHandler('pause',function(){ pipPower(!active); });
+navigator.mediaSession.setActionHandler('play',function(){ pipPower(true); });
+} }catch(_){}
 })();
 </script>
 <div class="float-kofi-wrap" id="floatKofi" style="display:none">

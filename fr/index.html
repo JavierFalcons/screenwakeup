@@ -2207,7 +2207,7 @@ function syncOn(){
   var on = tb.classList.contains('on');
   document.body.classList.toggle('swu-on', on);
   if(h1){ if(on) h1.textContent = v().allSet; else if(LANG[lang]) h1.innerHTML = LANG[lang].heroH1; }
-  if(!on && autoOpened){ autoOpened = false; try{ if(document.pictureInPictureElement) document.exitPictureInPicture(); }catch(_){} }
+  if(!on && autoOpened && !window.__pipSelf){ autoOpened = false; try{ if(document.pictureInPictureElement) document.exitPictureInPicture(); }catch(_){} }   // switched off from the window itself: keep it open
 }
 new MutationObserver(syncOn).observe(tb, { attributes:true, attributeFilter:['class'] });
 var _sl = setLang; setLang = function(l){ _sl(l); applyV4(); };
@@ -2262,8 +2262,20 @@ var _sl = setLang; setLang = function(l){ _sl(l); sync(); };
 setLang(lang);
 /* The floating window's play/pause control works as its power button */
 try{ if('mediaSession' in navigator){
-  navigator.mediaSession.setActionHandler('pause', function(){ if(active) deactivate(); try{ if(document.pictureInPictureElement) document.exitPictureInPicture(); }catch(_){} track('pip_power_off'); });
-  navigator.mediaSession.setActionHandler('play', function(){ if(!active) activate(); });
+  /* The floating window's play/pause control is its power button: it switches the screen between
+     awake and allowed-to-sleep WITHOUT closing the window (user request, Dec 2026). The OS button
+     is treated as a toggle; the window's own dot, text and colour show the real state. */
+  var pipPower = function(turnOn){
+    window.__pipSelf = true;
+    if(turnOn && !active){ activate(); track('pip_power_on'); }
+    else if(!turnOn && active){ deactivate(); track('pip_power_off'); }
+    setTimeout(function(){
+      try{ if(pipVideo && pipVideo.paused) pipVideo.play().catch(function(){}); if(pipDraw) pipDraw(); }catch(_){}   // keep the clock rendering so the new state is visible
+      window.__pipSelf = false;
+    }, 0);
+  };
+  navigator.mediaSession.setActionHandler('pause', function(){ pipPower(!active); });
+  navigator.mediaSession.setActionHandler('play', function(){ pipPower(true); });
 } }catch(_){}
 /* Mobile: one language pill that opens the full list */
 var nav = document.querySelector('.nav-controls');
