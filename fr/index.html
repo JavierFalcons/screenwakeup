@@ -977,6 +977,9 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
       <input type="hidden" name="form-name" value="feedback">
     <input type="text" name="name" id="feedbackNameInput" placeholder="Votre nom (facultatif)" autocomplete="off">
     <textarea name="message" id="feedbackMsgInput" placeholder="Votre commentaire ou suggestion..." required></textarea>
+    <input type="email" name="_replyto" id="feedbackEmailInput" placeholder="Your email (optional — only if you'd like a reply)" autocomplete="email" inputmode="email">
+    <p id="feedbackNote" style="color:var(--muted);font-size:12px;margin:-4px 0 0;text-align:left">Used only to reply to you. No list, no newsletter.</p>
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 
     <button type="submit" id="feedbackBtn">Envoyer →</button>
   </form>
@@ -2147,21 +2150,30 @@ function shareApp() {
 /* ────────────────────────────────────────────
    FEEDBACK FORM — AJAX submit (stay on page)
 ──────────────────────────────────────────── */
+const FEEDBACK_EMAIL_I18N = {"en": ["Your email (optional — only if you'd like a reply)", "Used only to reply to you. No list, no newsletter."], "es": ["Tu correo (opcional, solo si quieres respuesta)", "Solo se usa para responderte. No hay lista ni boletín."], "pt": ["Seu e-mail (opcional, só se quiser resposta)", "Usado só para responder a você. Sem lista, sem newsletter."], "fr": ["Votre e-mail (facultatif, seulement si vous souhaitez une réponse)", "Utilisé uniquement pour vous répondre. Ni liste, ni newsletter."], "de": ["Deine E-Mail (optional, nur wenn du eine Antwort möchtest)", "Wird nur für die Antwort verwendet. Keine Liste, kein Newsletter."], "ja": ["メールアドレス（任意・返信をご希望の場合のみ）", "返信にのみ使用します。メーリングリストやニュースレターはありません。"], "ru": ["Ваш e-mail (необязательно, только если хотите ответ)", "Используется только для ответа. Никаких рассылок."], "it": ["La tua email (facoltativa, solo se vuoi una risposta)", "Usata solo per risponderti. Nessuna lista, nessuna newsletter."], "ko": ["이메일 (선택 사항, 답변을 원하실 때만)", "답변 용도로만 사용합니다. 메일링 리스트나 뉴스레터는 없습니다."], "zh": ["你的邮箱（可选，仅在需要回复时填写）", "仅用于回复你。没有邮件列表，也没有通讯。"]};
+function applyFeedbackEmail(l){
+  const s = FEEDBACK_EMAIL_I18N[l] || FEEDBACK_EMAIL_I18N.en, i = document.getElementById('feedbackEmailInput'), n = document.getElementById('feedbackNote');
+  if (i) i.placeholder = s[0]; if (n) n.textContent = s[1];
+}
+{ const _slFb = setLang; setLang = function(l){ _slFb(l); applyFeedbackEmail(l); }; applyFeedbackEmail(lang); }
 document.getElementById('feedbackForm').addEventListener('submit', async function(e) {
   e.preventDefault();
   const btn = document.getElementById('feedbackBtn');
   const formData = new FormData(this);
   const name = (formData.get('name') || 'Anonymous').trim();
   const message = (formData.get('message') || '').trim();
+  const email = (formData.get('_replyto') || '').trim();
+  if ((formData.get('_gotcha') || '').trim()) { btn.textContent = LANG[lang].feedbackSent; return; }   // honeypot: only bots fill the hidden field
   btn.disabled = true;
   btn.textContent = '...';
   try {
     const res = await fetch('https://formspree.io/f/xlgqdzqj', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ name: name, message: message, _subject: 'ScreenWakeUp Feedback' })
+      body: JSON.stringify(Object.assign({ name: name, message: message, _subject: 'ScreenWakeUp Feedback' }, email ? { _replyto: email, email: email } : {}))   // _replyto = Reply-To of the notification
     });
     if (!res.ok) throw new Error('send failed');
+    track('feedback_sent', { with_email: !!email });
     btn.textContent = LANG[lang].feedbackSent;
     btn.style.background = '#22c55e';
     btn.style.color = '#fff';

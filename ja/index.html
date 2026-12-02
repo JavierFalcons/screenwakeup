@@ -423,6 +423,9 @@ body.help-open { overflow:hidden; }
   <form class="feedback-form" id="feedbackForm">
     <input type="text" name="name" placeholder="お名前（任意）" autocomplete="off">
     <textarea name="message" placeholder="コメントや提案..." required></textarea>
+    <input type="email" name="_replyto" id="feedbackEmailInput" placeholder="メールアドレス（任意・返信をご希望の場合のみ）" autocomplete="email" inputmode="email">
+    <p id="feedbackNote" style="color:var(--muted);font-size:12px;margin:-4px 0 0;text-align:left">返信にのみ使用します。メーリングリストやニュースレターはありません。</p>
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <button type="submit" id="feedbackBtn">送信 →</button>
   </form>
 </div>
@@ -612,9 +615,12 @@ f.addEventListener('submit',function(e){
   var fd=new FormData(f);
   var name=(fd.get('name')||'Anonymous');
   var message=(fd.get('message')||'');
+  var email=(fd.get('_replyto')||'').trim();
+  if((fd.get('_gotcha')||'').trim()){btn.textContent=SENT;return;}
   btn.disabled=true;btn.textContent='...';
-  fetch('https://formspree.io/f/xlgqdzqj',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:name,message:message,_subject:'ScreenWakeUp Feedback'})})
-  .then(function(res){if(!res.ok)throw 0;btn.textContent=SENT;btn.style.background='#22c55e';btn.style.color='#fff';})
+  var payload={name:name,message:message,_subject:'ScreenWakeUp Feedback'};if(email){payload._replyto=email;payload.email=email;}
+  fetch('https://formspree.io/f/xlgqdzqj',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
+  .then(function(res){if(!res.ok)throw 0;if(window.gtag)gtag('event','feedback_sent',{with_email:!!email});btn.textContent=SENT;btn.style.background='#22c55e';btn.style.color='#fff';})
   .catch(function(){btn.disabled=false;btn.textContent=ERR;setTimeout(function(){btn.textContent=BTN;},4000);});
 });})();</script>
 <script>(function(){var w=document.getElementById("floatKofi");if(!w)return;var a=w.querySelector(".float-kofi");if(a)a.addEventListener("click",function(){if(window.gtag)gtag("event","donate_click",{placement:"float",page:"/ja/"});});var hidden=+(localStorage.getItem("ka-float-hide")||0)>Date.now();window.__showFloatKofi=function(){if(!hidden)w.style.display="";};var c=document.getElementById("floatKofiClose");if(c)c.addEventListener("click",function(e){e.preventDefault();w.style.display="none";hidden=true;localStorage.setItem("ka-float-hide",String(Date.now()+7*864e5));});})();</script>
