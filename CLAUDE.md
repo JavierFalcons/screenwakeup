@@ -22,21 +22,21 @@ To preview locally, serve the directory (e.g. `python3 -m http.server`) and open
 
 ## Architecture
 
-**Single-file app pattern:** `index.html` (~2,230 lines) combines everything:
+**Single-file app pattern:** `index.html` (~3,200 lines) combines everything:
 - Inline `<style>` block with CSS custom properties (design tokens) for dark/light theming
 - Inline `<script>` block at the bottom with all application logic
 
-Line numbers below are approximate — the file changes often, so grep for the function name rather than trusting the number.
+The file changes often, so locate code by grepping for the function names below.
 
-**Localization:** All UI strings live in a `const LANG = { en, es, pt, fr, de, ja, ru }` object (~line 1036). `setLang(l)` (~line 1513) applies translations by updating DOM element text. The `<lang>/index.html` app copies (e.g. `/es/index.html`) are separate hand-maintained files for SEO with their own hreflang metadata — **not** auto-generated (the landing-page script does not touch them).
+**Localization:** All UI strings live in a `const LANG = { en, es, pt, fr, de, ja, ru, it, ko, zh }` object. `setLang(l)` applies translations by updating DOM element text. The `<lang>/index.html` app copies (e.g. `/es/index.html`) are separate hand-maintained files for SEO with their own hreflang metadata — **not** auto-generated (the landing-page script does not touch them).
 
 **Core features and where they live (all in `index.html`):**
-- **Wake Lock** (`activate` / `deactivate`, ~line 1837): `navigator.wakeLock.request('screen')` with a hidden `<video>` fallback (`mkSilentVideo`, ~line 1751) for browsers without the WakeLock API; re-acquires the lock on `visibilitychange`.
-- **Picture-in-Picture mini-window** (`togglePiP` ~line 1953, `pipWarmup` ~line 1920): a canvas-driven `<video>` streamed into an always-on-top PiP clock. Safari-critical detail: the PiP video must be created and warmed up **before** the click (on hover/focus), because calling `play()` inside the click handler consumes the user-activation Safari needs to open the window. Do not move video creation back into `togglePiP`.
-- **Pomodoro** (`togglePomodoro` ~line 2091 / `tickPom` ~line 2114): 25-min work / 5-min break timer.
-- **Fullscreen clock** (`enterFullscreen` / `exitFullscreen`, ~line 2139): Fullscreen API, updates a `<div>` with the current time.
-- **Custom timer** (`applyCustomTimer`, ~line 2036): sets `selectedMin` / `durationMs`, drives the progress bar; `0` means run indefinitely.
-- **Audio chime** (`playChime`, ~line 2065): in-browser `AudioContext` oscillator, played at timer expiry.
+- **Wake Lock** (`activate` / `deactivate`): `navigator.wakeLock.request('screen')` with a hidden `<video>` fallback (`mkSilentVideo`) for browsers without the WakeLock API; re-acquires the lock on `visibilitychange`.
+- **Picture-in-Picture mini-window** (`togglePiP`, `pipWarmup`): a canvas-driven `<video>` streamed into an always-on-top PiP clock. Safari-critical detail: the PiP video must be created and warmed up **before** the click (on hover/focus), because calling `play()` inside the click handler consumes the user-activation Safari needs to open the window. Do not move video creation back into `togglePiP`.
+- **Pomodoro** (`togglePomodoro` / `tickPom`): 25-min work / 5-min break timer.
+- **Fullscreen clock** (`enterFullscreen` / `exitFullscreen`): Fullscreen API, updates a `<div>` with the current time.
+- **Custom timer** (`applyCustomTimer`): sets `selectedMin` / `durationMs`, drives the progress bar; `0` means run indefinitely.
+- **Audio chime** (`playChime`): in-browser `AudioContext` oscillator, played at timer expiry.
 
 Honesty positioning: the site deliberately does **not** simulate mouse/keyboard input (browsers block it, and the copy says so). Do not add fake-activity / jiggler code — it contradicts the product's stated stance in the FAQ and translations.
 
@@ -44,13 +44,13 @@ Honesty positioning: the site deliberately does **not** simulate mouse/keyboard 
 
 **Analytics:** Google Analytics 4 (`G-WKJ8R82KQZ`) is active; events go through a `track()` helper. There is no ad code anywhere in the site and there must not be: the copy promises "no ads" in several places (index.html and the donation strings), so do not add ad scaffolding.
 
-**Feedback form:** Posts to Formspree (`https://formspree.io/f/xlgqdzqj`) via `fetch` in the `feedbackForm` submit handler (present on the main page and es/pt/fr/de — not ja/ru). Success is shown only on HTTP 200; failures show the localized `feedbackErr` message.
+**Feedback form:** Posts to Formspree (`https://formspree.io/f/xlgqdzqj`) via `fetch` in the `feedbackForm` submit handler (present on the main page and every `<lang>/index.html`). Success is shown only on HTTP 200; failures show the localized `feedbackErr` message.
 
 ## Page inventory
 
 - `index.html` — the app (English / x-default).
-- `<lang>/index.html` — full app translations (es, pt, fr, de, ja, ru), hand-maintained.
-- `<slug>/index.html` and `<lang>/<slug>/index.html` — SEO landing pages for the 4 slugs; non-English ones are generated (see Commands).
+- `<lang>/index.html` — full app translations (es, pt, fr, de, ja, ru, it, ko, zh), hand-maintained.
+- `<slug>/index.html` and `<lang>/<slug>/index.html` — SEO landing pages for the 4 slugs; non-English ones are generated (see Commands) for es/pt/fr/de/ja/ru only — it/ko/zh have the app page but no landing pages.
 - `about/`, `privacy/`, `terms/` — static content pages.
 
 ## Editing Translations
@@ -68,7 +68,7 @@ Production is Cloudflare Pages deploying the repo root on every push to `main`, 
 The owner's token budget runs out fast on this project. Default to the cheap path:
 
 - **Work solo.** No multi-agent workflows, fan-outs or "verification swarms" unless the owner explicitly asks for agents in that message. One careful pass with scripts plus local checks is enough for a static site.
-- **Never read `index.html` or a `<lang>/index.html` whole** (150-170 KB each). `grep -n` the anchor, then read ±40 lines. Same for `scripts/landing_content.py` (180 KB).
+- **Never read `index.html` or a `<lang>/index.html` whole** (`index.html` ~270 KB; each `<lang>/index.html` 55-180 KB). `grep -n` the anchor, then read ±40 lines. Same for `scripts/landing_content.py` (~195 KB).
 - **Edit with anchored scripts**, not by hand: exact-string replacements that abort unless the anchor matches exactly once, applied to every copy at the same time. Verify with `node --check` on the extracted `<script>` blocks and `json.loads` on every JSON-LD block, then `python3 scripts/generate_landing_pages.py` if landings changed.
 - **Analytics and Search Console:** extract only the table you need, never the full page text; report numbers in a short table with time-on-site included.
 - **Reports stay short.** The audit, roadmap and past readings live in the owner's memory notes and the published audit page; do not regenerate them.
