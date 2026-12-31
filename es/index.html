@@ -564,6 +564,40 @@
   .card-donate .section-tag { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 14px; }
   .card-donate h2 { font-size: 22px; font-weight: 700; margin-bottom: 12px; line-height: 1.3; }
   .card-donate p  { color: var(--muted); font-size: 14px; line-height: 1.75; margin-bottom: 24px; max-width: 520px; margin-left: auto; margin-right: auto; }
+  /* ── Custom timer ── */
+  .custom-row { display:flex; gap:8px; margin:8px 0 18px; justify-content:center; }
+  .custom-row input {
+    width:80px; padding:7px 10px; border-radius:10px; border:1px solid var(--border);
+    background:var(--surface2); color:var(--text); font-size:13px; text-align:center;
+    outline:none;
+  }
+  .custom-row input:focus { border-color:var(--accent); }
+  .custom-row button {
+    padding:7px 16px; border-radius:10px; background:var(--surface2);
+    border:1px solid var(--border); color:var(--text); font-size:13px;
+    cursor:pointer; transition:all .2s;
+  }
+  .custom-row button:hover { border-color:var(--accent); color:var(--accent); }
+
+  /* ── Pomodoro display ── */
+  #pomodoroDisplay {
+    display:none; margin:10px 0 0; padding:10px 16px; border-radius:12px;
+    background:rgba(94,224,192,.08); border:1px solid rgba(94,224,192,.3);
+    font-size:14px; font-weight:600; color:var(--accent); text-align:center;
+  }
+
+  /* ── Fullscreen overlay ── */
+  #fsOverlay {
+    display:none; position:fixed; inset:0; background:#0c0e18; z-index:9999;
+    flex-direction:column; align-items:center; justify-content:center; cursor:pointer;
+  }
+  #fsClock {
+    font-size:clamp(60px,15vw,140px); font-weight:800; letter-spacing:-4px;
+    color:var(--accent); font-variant-numeric:tabular-nums;
+  }
+  #fsDate { font-size:20px; color:#8892a4; margin-top:12px; }
+  #fsStatus { font-size:14px; color:rgba(94,224,192,.6); margin-top:24px; letter-spacing:1px; text-transform:uppercase; }
+  #fsExit { position:fixed; top:20px; right:24px; font-size:13px; color:#8892a4; padding:8px 16px; border:1px solid rgba(255,255,255,.12); border-radius:8px; background:#181b2a; }
 </style>
 
 <script>document.documentElement.className+=" js";try{localStorage.setItem("ka-lang","es");}catch(e){}</script>
@@ -912,10 +946,10 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
 <main>
 <!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
 <section class="hero" aria-label="Tool">
-  <div class="hero-tag" id="heroTag">Free · No download · No account</div>
+  <div class="hero-tag" id="heroTag">Gratis · Sin descarga · Sin cuenta</div>
   <div class="swu-tabs" role="tablist" aria-label="Mode"><button type="button" role="tab" id="tabAwake" aria-selected="true">Mantener activa</button><button type="button" role="tab" id="tabFocus" aria-selected="false">Temporizador de enfoque</button></div>
-  <h1 id="heroH1">Keep Your <span>Screen Awake</span><br>Instantly</h1>
-  <p class="hero-sub" id="heroSub">Prevent your screen from sleeping or locking. Works on Windows, Mac, iPhone and Android — no install needed.</p>
+  <h1 id="heroH1">Mantén tu <span>Pantalla Activa</span><br>al instante</h1>
+  <p class="hero-sub" id="heroSub">Evita que tu pantalla se bloquee o entre en reposo. Funciona en Windows, Mac, iPhone y Android sin instalar nada.</p>
 
   <div class="tool-card">
     <div class="pulse-wrap">
@@ -923,8 +957,8 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
       <div class="ring"></div>
     </div>
     <button id="toggleBtn">Mantener pantalla activa</button>
-    <p id="cardTitle">Screen sleeping</p>
-    <p  id="cardStatus">Press the button to keep your screen on</p>
+    <p id="cardTitle">Pantalla en reposo</p>
+    <p  id="cardStatus">Pulsa el botón para evitar que se bloquee</p>
 
     <div class="dur-row">
       <button class="dur-btn sel" data-min="0">∞</button>
@@ -934,10 +968,21 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
       <button class="dur-btn"     data-min="240">4 h</button>
     </div>
 
+    <!-- Custom timer -->
+    <div class="custom-row">
+      <input type="number" id="customMin" min="1" max="9999" placeholder="min" />
+      <button id="customBtn" onclick="applyCustomTimer()">Personalizar</button>
+    </div>
+
     <div class="pip-card" id="pipCard"><span class="pip-ic" aria-hidden="true"></span><div class="pip-txt"><strong id="pipCardTitle">Ventana flotante (recomendada)</strong><span class="pip-caption" id="pipCaption">Abre un pequeño reloj siempre visible que mantiene la pantalla activa mientras trabajas en otras apps</span></div><div class="pip-act"><label class="pip-auto"><input type="checkbox" id="pipAuto" checked><span id="pipAutoTxt">Abrir automáticamente</span></label><button id="pipBtn" onclick="togglePiP()" title="Abre un pequeño reloj siempre visible que mantiene la pantalla activa mientras trabajas en otras apps"><span id="pipLabel">Mini ventana flotante</span></button></div></div>
 
+    <!-- Extra buttons: Pomodoro + Fullscreen + Audio -->
     <div class="tool-extras">
+      <button class="tool-extra-btn" id="pomodoroBtn" onclick="togglePomodoro()"><span id="pomodoroLabel">Pomodoro</span></button>
+      <button class="tool-extra-btn" id="fsBtn"       onclick="enterFullscreen()"><span id="fsLabel">Pantalla completa</span></button>
+      <button class="tool-extra-btn" id="audioBtn"    onclick="toggleAudio()"><span id="audioLabel">Alerta de sonido</span></button>
     </div>
+    <div id="pomodoroDisplay"></div>
 
     <div class="timer-txt" id="timerTxt"></div>
     <div class="prog-wrap" id="progWrap"><div class="prog-bar" id="progBar"></div></div>
@@ -946,16 +991,16 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
   </div>
   <div id="support"></div>
   <div class="card-donate" id="cardDonateBlock">
-    <p class="section-tag" id="cdTag">INDEPENDENT PROJECT</p>
+    <p class="section-tag" id="cdTag">PROYECTO INDEPENDIENTE</p>
     <h2 id="cdH2">Hecho por una sola persona.</h2>
     <p id="cdP">Si te sirve, ayuda a mantenerlo vivo.</p>
     <div class="cd-amounts" id="cdAmounts" role="group" aria-label="Tip amount">
-      <button type="button" class="cd-amt sel" data-usd="3">$3<small id="cdA1">1 coffee</small></button>
-      <button type="button" class="cd-amt" data-usd="9">$9<small id="cdA3">3 coffees</small></button>
-      <button type="button" class="cd-amt" data-usd="15">$15<small id="cdA5">5 coffees</small></button>
-      <button type="button" class="cd-amt" data-usd="other"><span id="cdOther">Other amount</span></button>
+      <button type="button" class="cd-amt sel" data-usd="3">$3<small id="cdA1">1 café</small></button>
+      <button type="button" class="cd-amt" data-usd="9">$9<small id="cdA3">3 cafés</small></button>
+      <button type="button" class="cd-amt" data-usd="15">$15<small id="cdA5">5 cafés</small></button>
+      <button type="button" class="cd-amt" data-usd="other"><span id="cdOther">Otra cantidad</span></button>
     </div>
-    <div class="cd-custom" id="cdCustom"><span>$</span><input type="number" id="cdCustomInp" min="1" max="1000" step="1" value="" placeholder="Any amount" inputmode="numeric" aria-label="Amount in USD"></div>
+    <div class="cd-custom" id="cdCustom"><span>$</span><input type="number" id="cdCustomInp" min="1" max="1000" step="1" value="" placeholder="Cualquier monto" inputmode="numeric" aria-label="Amount in USD"></div>
     <div class="cd-pay" id="cdPay">
       <div id="paypalBtns"></div>
       <a class="cd-kofi" id="cdPayBtn" href="#support" target="_blank" rel="noopener"><span id="cdPayTxt">Donate with PayPal · $3</span></a>
@@ -972,7 +1017,7 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
 
 <!-- ═══════════════════════════════ FEEDBACK ═══════════════════════════════ -->
 <div class="section reveal feedback-section" id="secFeedback">
-  <p class="section-tag" id="feedbackTag">Feedback</p>
+  <p class="section-tag" id="feedbackTag">Comentarios</p>
   <h2 id="feedbackH2">Déjanos un comentario</h2>
   <p class="lead" id="feedbackLead">Cuéntanos qué te gustaría y cómo podemos mejorar el servicio para ti.</p>
   <form class="feedback-form" name="feedback" method="POST" id="feedbackForm">
@@ -1172,6 +1217,13 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
   </p>
 </footer>
 
+<div id="fsOverlay" onclick="exitFullscreen()">
+  <div id="fsClock">00:00:00</div>
+  <div id="fsDate"></div>
+  <div id="fsStatus">🟢 Pantalla activa — ScreenWakeUp.com</div>
+  <div id="fsExit">✕ Salir de pantalla completa</div>
+</div>
+
 <!-- ═══════════════════════════════════════════════════════════════════
   JAVASCRIPT
 ═══════════════════════════════════════════════════════════════════ -->
@@ -1192,6 +1244,7 @@ const LANG = {
     btnOn:  "Keep Screen Awake", btnOff: "Stop",
     cardHint: "Keep this tab visible — if you minimize the window or another app fully covers it, the browser releases the lock. Working in another app? Use the floating mini-window.",
     pipLabel: "Floating mini-window",pipLabelOn:"✕ Close mini-window",pipTitle:"Opens a small always-on-top clock that keeps your screen awake while you work in other apps",
+    customBtn:"Custom",customPlaceholder:"min",pomodoroLabel:"Pomodoro",fsLabel:"Fullscreen",audioLabel:"Sound alert",pomodoroWork:"🍅 Work",pomodoroBreak:"☕ Break",pomodoroSession:"Session",pomodoroStop:"Stop Pomodoro",
     lockLost: "⚠️ The lock switched off while this tab was hidden. Use the floating mini-window when you work in other apps.",lockLostVisible:"⚠️ Your system switched the lock off (battery saver?). Press the button to turn it back on.",
     timerLeft: "remaining", timerActive: "Active for", sessionPhrase: "keeping your screen awake",
     timerExpired: "Time's up! Screen lock re-enabled.",
@@ -1246,6 +1299,7 @@ const LANG = {
     statusOn:  "Wake Lock activo — la pantalla no se apagará",
     cardHint: "Mantén esta pestaña visible: si minimizas la ventana o otra app la tapa por completo, el navegador libera el bloqueo. ¿Trabajas en otra app? Usa la mini ventana flotante.",
     pipLabel: "Mini ventana flotante",pipLabelOn:"✕ Cerrar mini ventana",pipTitle:"Abre un pequeño reloj siempre visible que mantiene la pantalla activa mientras trabajas en otras apps",
+    customBtn:"Personalizar",customPlaceholder:"min",pomodoroLabel:"Pomodoro",fsLabel:"Pantalla completa",audioLabel:"Alerta de sonido",pomodoroWork:"🍅 Trabajo",pomodoroBreak:"☕ Descanso",pomodoroSession:"Sesión",pomodoroStop:"Detener Pomodoro",
     lockLost: "⚠️ El bloqueo se desactivó mientras esta pestaña estaba oculta. Usa la mini ventana flotante cuando trabajes en otras apps.",lockLostVisible:"⚠️ El sistema desactivó el bloqueo (¿ahorro de batería?). Pulsa el botón para volver a activarlo.",
     statusFb: "Modo compatibilidad: este navegador no tiene Wake Lock, así que no puedo confirmar el bloqueo. Comprueba que la pantalla siga encendida los primeros minutos.",
     btnOn: "Mantener pantalla activa", btnOff: "Detener",
@@ -1307,6 +1361,7 @@ const LANG = {
     statusOn:"Wake Lock ativo — a tela ficará ligada",
     cardHint:"Mantenha esta aba visível: se você minimizar a janela ou outro app cobri-la por completo, o navegador libera o bloqueio. Trabalhando em outro app? Use a mini janela flutuante.",
     pipLabel:"Mini janela flutuante",pipLabelOn:"✕ Fechar mini janela",pipTitle:"Abre um pequeno relógio sempre visível que mantém a tela ativa enquanto você trabalha em outros apps",
+    customBtn:"Personalizar",customPlaceholder:"min",pomodoroLabel:"Pomodoro",fsLabel:"Tela cheia",audioLabel:"Alerta sonoro",pomodoroWork:"🍅 Trabalho",pomodoroBreak:"☕ Pausa",pomodoroSession:"Sessão",pomodoroStop:"Parar Pomodoro",
     lockLost:"⚠️ O bloqueio foi desativado enquanto esta aba estava oculta. Use a mini janela flutuante quando trabalhar em outros apps.",lockLostVisible:"⚠️ O sistema desativou o bloqueio (economia de bateria?). Toque no botão para reativá-lo.",
     statusFb:"Modo compatibilidade: este navegador não tem Wake Lock, então não dá para confirmar o bloqueio. Confira se a tela continua ligada nos primeiros minutos.",
     btnOn:"Manter Tela Ativa",btnOff:"Parar",
@@ -1358,6 +1413,7 @@ const LANG = {
     statusOn:"Wake Lock actif — l'écran restera allumé",
     cardHint:"Gardez cet onglet visible : si vous réduisez la fenêtre ou qu'une autre app la recouvre entièrement, le navigateur libère le verrou. Vous travaillez ailleurs ? Utilisez la mini-fenêtre flottante.",
     pipLabel:"Mini-fenêtre flottante",pipLabelOn:"✕ Fermer la mini-fenêtre",pipTitle:"Ouvre une petite horloge toujours visible qui garde l'écran allumé pendant que vous travaillez dans d'autres apps",
+    customBtn:"Personnaliser",customPlaceholder:"min",pomodoroLabel:"Pomodoro",fsLabel:"Plein écran",audioLabel:"Alerte sonore",pomodoroWork:"🍅 Travail",pomodoroBreak:"☕ Pause",pomodoroSession:"Session",pomodoroStop:"Arrêter Pomodoro",
     lockLost:"⚠️ Le verrou s'est désactivé pendant que cet onglet était masqué. Utilisez la mini-fenêtre flottante quand vous travaillez dans d'autres apps.",lockLostVisible:"⚠️ Le système a désactivé le verrou (économie de batterie ?). Appuyez sur le bouton pour le réactiver.",
     statusFb:"Mode compatibilité : ce navigateur n'a pas de Wake Lock, le verrou ne peut donc pas être confirmé. Vérifiez que l'écran reste allumé les premières minutes.",
     btnOn:"Garder l'écran actif",btnOff:"Arrêter",
@@ -1409,6 +1465,7 @@ const LANG = {
     statusOn:"Wake Lock aktiv — Bildschirm bleibt an",
     cardHint:"Halte diesen Tab sichtbar: Wird das Fenster minimiert oder komplett verdeckt, gibt der Browser die Sperre frei. Du arbeitest in einer anderen App? Nutze das schwebende Mini-Fenster.",
     pipLabel:"Schwebendes Mini-Fenster",pipLabelOn:"✕ Mini-Fenster schließen",pipTitle:"Öffnet eine kleine, immer sichtbare Uhr, die den Bildschirm wach hält, während du in anderen Apps arbeitest",
+    customBtn:"Anpassen",customPlaceholder:"Min",pomodoroLabel:"Pomodoro",fsLabel:"Vollbild",audioLabel:"Tonsignal",pomodoroWork:"🍅 Arbeit",pomodoroBreak:"☕ Pause",pomodoroSession:"Sitzung",pomodoroStop:"Pomodoro stoppen",
     lockLost:"⚠️ Die Sperre wurde aufgehoben, während dieser Tab verdeckt war. Nutze das schwebende Mini-Fenster, wenn du in anderen Apps arbeitest.",lockLostVisible:"⚠️ Das System hat die Sperre aufgehoben (Energiesparmodus?). Drücke den Knopf, um sie wieder zu aktivieren.",
     statusFb:"Kompatibilitätsmodus: dieser Browser hat kein Wake Lock, die Sperre lässt sich also nicht bestätigen. Prüfe in den ersten Minuten, ob der Bildschirm anbleibt.",
     btnOn:"Bildschirm wach halten",btnOff:"Stoppen",
@@ -1492,6 +1549,13 @@ function setLang(l) {
   document.getElementById('cardStatus').textContent = active ? t.statusOn : t.statusOff;
   document.getElementById('toggleBtn').textContent = active ? t.btnOff : t.btnOn;
   document.getElementById('cardHint').textContent = t.cardHint;
+  // Custom timer + extras (ported from the English page)
+  var _cb = document.getElementById('customBtn'); if (_cb && t.customBtn) _cb.textContent = t.customBtn;
+  var _cm = document.getElementById('customMin'); if (_cm && t.customPlaceholder) _cm.placeholder = t.customPlaceholder;
+  var _pl = document.getElementById('pomodoroLabel'); if (_pl && t.pomodoroLabel) _pl.textContent = window.pomActive ? t.pomodoroStop : t.pomodoroLabel;
+  var _fl = document.getElementById('fsLabel'); if (_fl && t.fsLabel) _fl.textContent = t.fsLabel;
+  var _al = document.getElementById('audioLabel'); if (_al && t.audioLabel) _al.textContent = t.audioLabel;
+  if (window.pomActive && typeof updatePomDisplay === 'function') updatePomDisplay();
   var pipL = document.getElementById('pipLabel'); if (pipL) pipL.textContent = document.pictureInPictureElement ? (t.pipLabelOn || t.pipLabel) : t.pipLabel;
   var pipB = document.getElementById('pipBtn'); if (pipB && t.pipTitle) pipB.title = t.pipTitle;
   var pipC = document.getElementById('pipCaption'); if (pipC && t.pipTitle) pipC.textContent = t.pipTitle;
@@ -2233,6 +2297,155 @@ b.addEventListener('click',op);if(c)c.addEventListener('click',cl);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')cl();});
 p.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&!p.querySelector(a.getAttribute('href')))cl();});
 if(/^#(faq|help|sec)/i.test(location.hash))op();window.addEventListener('hashchange',function(){if(/^#(faq|help|sec)/i.test(location.hash))op();});})();</script>
+<script id="swu-features-js">
+/* ────────────────────────────────────────────
+   CUSTOM TIMER
+──────────────────────────────────────────── */
+function applyCustomTimer() {
+  if (active) return;
+  const val = parseInt(document.getElementById('customMin').value);
+  if (!val || val < 1) return;
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('sel'));
+  selectedMin = val;
+  durationMs  = val * 60000;
+  track('custom_timer', { minutes: val });
+  document.getElementById('customBtn').textContent = val + ' min ✓';
+  document.getElementById('customBtn').style.color = 'var(--accent)';
+  setTimeout(() => {
+    document.getElementById('customBtn').textContent = LANG[lang].customBtn;
+    document.getElementById('customBtn').style.color = '';
+  }, 2000);
+}
+document.getElementById('customMin').addEventListener('keydown', e => {
+  if (e.key === 'Enter') applyCustomTimer();
+});
+
+/* ────────────────────────────────────────────
+   AUDIO CHIME (Web Audio API)
+──────────────────────────────────────────── */
+var audioEnabled = false, chimeCtx = null;
+function toggleAudio() {
+  audioEnabled = !audioEnabled;
+  const btn = document.getElementById('audioBtn');
+  btn.classList.toggle('active', audioEnabled);
+  if (audioEnabled) playChime(); // preview — also unlocks the AudioContext while we have the click gesture
+}
+function playChime() {
+  try {
+    // One persistent context, unlocked during the preview click: a context
+    // created at timer expiry (no gesture) starts suspended in Safari and is silent.
+    if (!chimeCtx) chimeCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (chimeCtx.state === 'suspended') chimeCtx.resume();
+    const ctx = chimeCtx;
+    [[523.25,0],[659.25,0.28],[783.99,0.56]].forEach(([freq,delay]) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.value = freq; osc.type = 'sine';
+      const t0 = ctx.currentTime + delay;
+      gain.gain.setValueAtTime(0, t0);
+      gain.gain.linearRampToValueAtTime(0.25, t0 + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.7);
+      osc.start(t0); osc.stop(t0 + 0.7);
+    });
+  } catch(e) {}
+}
+
+/* ────────────────────────────────────────────
+   POMODORO TIMER
+──────────────────────────────────────────── */
+var pomActive = false, pomPhase = 'work', pomSession = 1;
+var pomInterval = null, pomLeft = 25 * 60, pomPhaseEnd = 0;
+function setPomPhase(phase, secs){ pomPhase = phase; pomLeft = secs; pomPhaseEnd = Date.now() + secs * 1000; }
+
+function togglePomodoro() {
+  if (pomActive) {
+    stopPomodoro();
+  } else {
+    startPomodoro();
+  }
+}
+function startPomodoro() {
+  track('pomodoro_start');
+  pomActive = true; pomSession = 1; setPomPhase('work', 25 * 60);
+  document.getElementById('pomodoroDisplay').style.display = 'block';
+  document.getElementById('pomodoroBtn').classList.add('active');
+  document.getElementById('pomodoroLabel').textContent = LANG[lang].pomodoroStop;
+  updatePomDisplay();
+  pomInterval = setInterval(tickPom, 1000);
+  if (!active) activate();
+}
+function stopPomodoro() {
+  clearInterval(pomInterval); pomInterval = null; pomActive = false;
+  document.getElementById('pomodoroDisplay').style.display = 'none';
+  document.getElementById('pomodoroBtn').classList.remove('active');
+  document.getElementById('pomodoroLabel').textContent = LANG[lang].pomodoroLabel;
+}
+function tickPom() {
+  pomLeft = Math.max(0, Math.round((pomPhaseEnd - Date.now()) / 1000));   // wall-clock: background-tab throttling can't stretch a phase
+  if (pomLeft <= 0) {
+    if (audioEnabled) playChime();
+    if (pomPhase === 'work') {
+      setPomPhase('break', 5 * 60);
+    } else {
+      pomSession++; setPomPhase('work', 25 * 60);
+    }
+  }
+  updatePomDisplay();
+}
+function updatePomDisplay() {
+  const t = LANG[lang];
+  const mm = String(Math.floor(pomLeft/60)).padStart(2,'0');
+  const ss = String(pomLeft%60).padStart(2,'0');
+  const phase = pomPhase === 'work' ? t.pomodoroWork : t.pomodoroBreak;
+  document.getElementById('pomodoroDisplay').textContent =
+    `${phase} · ${mm}:${ss} · ${t.pomodoroSession} ${pomSession}`;
+}
+
+/* ────────────────────────────────────────────
+   FULLSCREEN CLOCK
+──────────────────────────────────────────── */
+var fsClockInterval = null;
+function enterFullscreen() {
+  track('fullscreen_enter');
+  const overlay = document.getElementById('fsOverlay');
+  overlay.style.display = 'flex';
+  document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(()=>{});
+  document.getElementById('fsBtn').classList.add('active');
+  fsClockInterval = setInterval(updateFsClock, 1000);
+  updateFsClock();
+  if (!active) activate();
+}
+function exitFullscreen() {
+  document.getElementById('fsOverlay').style.display = 'none';
+  document.exitFullscreen && document.exitFullscreen().catch(()=>{});
+  document.getElementById('fsBtn').classList.remove('active');
+  clearInterval(fsClockInterval);
+}
+function updateFsClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const ss = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('fsClock').textContent = `${hh}:${mm}:${ss}`;
+  document.getElementById('fsDate').textContent = now.toLocaleDateString(lang, {
+    weekday:'long', year:'numeric', month:'long', day:'numeric'
+  });
+}
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement) exitFullscreen();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') exitFullscreen();
+});
+
+/* Stop the Pomodoro and play the chime when a wake session ends (ported from the English page) */
+const _origDeactivate = deactivate;
+deactivate = function(expired=false, lost=false) {
+  _origDeactivate(expired, lost);
+  if (pomActive) stopPomodoro();
+  if (expired && audioEnabled) playChime();
+};
+</script>
 <script id="swu-v4-js">
 (function(){
 var V4 = {"en": {"tabAwake": "Keep awake", "tabFocus": "Focus timer", "pipCardTitle": "Floating window (recommended)", "pipAuto": "Open automatically", "allSet": "You're all set."}, "es": {"tabAwake": "Mantener activa", "tabFocus": "Temporizador de enfoque", "pipCardTitle": "Ventana flotante (recomendada)", "pipAuto": "Abrir automáticamente", "allSet": "Todo listo."}, "pt": {"tabAwake": "Manter ativa", "tabFocus": "Timer de foco", "pipCardTitle": "Janela flutuante (recomendada)", "pipAuto": "Abrir automaticamente", "allSet": "Tudo pronto."}, "fr": {"tabAwake": "Garder allumé", "tabFocus": "Minuteur de concentration", "pipCardTitle": "Fenêtre flottante (recommandée)", "pipAuto": "Ouvrir automatiquement", "allSet": "C'est parti."}, "de": {"tabAwake": "Wach halten", "tabFocus": "Fokus-Timer", "pipCardTitle": "Schwebendes Fenster (empfohlen)", "pipAuto": "Automatisch öffnen", "allSet": "Alles bereit."}, "ja": {"tabAwake": "スリープ防止", "tabFocus": "集中タイマー", "pipCardTitle": "フローティングウィンドウ（おすすめ）", "pipAuto": "自動で開く", "allSet": "準備完了。"}, "ru": {"tabAwake": "Не гасить экран", "tabFocus": "Таймер фокуса", "pipCardTitle": "Плавающее окно (рекомендуем)", "pipAuto": "Открывать автоматически", "allSet": "Всё готово."}, "it": {"tabAwake": "Schermo acceso", "tabFocus": "Timer focus", "pipCardTitle": "Finestra fluttuante (consigliata)", "pipAuto": "Apri automaticamente", "allSet": "Tutto pronto."}, "ko": {"tabAwake": "화면 켜두기", "tabFocus": "집중 타이머", "pipCardTitle": "플로팅 창(추천)", "pipAuto": "자동으로 열기", "allSet": "준비 완료."}, "zh": {"tabAwake": "保持常亮", "tabFocus": "专注计时", "pipCardTitle": "悬浮小窗（推荐）", "pipAuto": "自动打开", "allSet": "一切就绪。"}};
