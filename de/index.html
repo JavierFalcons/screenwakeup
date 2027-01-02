@@ -904,23 +904,23 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
 @media (min-width:900px) {
   .hero { display:grid !important; grid-template-columns:minmax(0,560px) 360px; column-gap:36px; justify-content:center; align-items:start; }
   .hero > * { grid-column:1; }
-  .hero > .card-donate { grid-column:2 !important; grid-row:1 / span 12; position:sticky !important; top:84px !important; bottom:auto !important; left:auto !important; right:auto !important;
+  .hero .card-donate { position:relative !important; top:auto !important; bottom:auto !important; left:auto !important; right:auto !important;
     width:auto !important; max-width:none !important; max-height:none !important; overflow:visible !important; margin:0 !important; z-index:1 !important;
     display:flex !important; flex-wrap:wrap; align-items:center; gap:10px; padding:20px 20px 16px !important; text-align:left !important; border-radius:22px !important;
     background:var(--surface) !important; border:1px solid var(--border) !important; box-shadow:0 20px 50px rgba(27,31,59,.14) !important; }
-  .hero > .card-donate > .section-tag, .hero > .card-donate #cdAmounts, .hero > .card-donate .cd-actions, .hero > .card-donate .cd-secure { display:none !important; }
-  .hero > .card-donate > h2#cdH2 { flex:1 1 100%; font-size:17px !important; line-height:1.3 !important; margin:0 !important; text-align:left; }
-  .hero > .card-donate > p#cdP { flex:1 1 100%; font-size:14px !important; line-height:1.5 !important; margin:-2px 0 4px !important; text-align:left; }
-  .hero > .card-donate #cdCustom { flex:1 1 130px; min-width:0; height:48px !important; margin:0 !important; max-width:none !important; padding:0 14px !important; gap:4px !important; }
-  .hero > .card-donate #cdCustomInp { font-size:15px !important; padding:0 !important; width:100% !important; }
-  .hero > .card-donate .cd-pay { flex:none; margin:0 !important; }
-  .hero > .card-donate .cd-kofi { min-height:48px !important; padding:0 16px !important; font-size:14px !important; white-space:nowrap; }
-  .hero > .card-donate .donate-social { flex:1 1 100%; text-align:center; margin:2px 0 0 !important; font-size:13px !important; }
-  .hero > .card-donate .cd-thanks { flex:1 1 100%; }
+  .hero .card-donate > .section-tag, .hero .card-donate #cdAmounts, .hero .card-donate .cd-actions, .hero .card-donate .cd-secure { display:none !important; }
+  .hero .card-donate > h2#cdH2 { flex:1 1 100%; font-size:17px !important; line-height:1.3 !important; margin:0 !important; text-align:left; }
+  .hero .card-donate > p#cdP { flex:1 1 100%; font-size:14px !important; line-height:1.5 !important; margin:-2px 0 4px !important; text-align:left; }
+  .hero .card-donate #cdCustom { flex:1 1 130px; min-width:0; height:48px !important; margin:0 !important; max-width:none !important; padding:0 14px !important; gap:4px !important; }
+  .hero .card-donate #cdCustomInp { font-size:15px !important; padding:0 !important; width:100% !important; }
+  .hero .card-donate .cd-pay { flex:none; margin:0 !important; }
+  .hero .card-donate .cd-kofi { min-height:48px !important; padding:0 16px !important; font-size:14px !important; white-space:nowrap; }
+  .hero .card-donate .donate-social { flex:1 1 100%; text-align:center; margin:2px 0 0 !important; font-size:13px !important; }
+  .hero .card-donate .cd-thanks { flex:1 1 100%; }
   body { padding-bottom:0 !important; }
   #sessionClock, #cardHint { display:none !important; }
   .swu-tabs { width:100%; max-width:380px; box-sizing:border-box; justify-self:center; }
-  .hero > .card-donate .cd-kofi { padding:0 14px !important; font-size:13.5px !important; }
+  .hero .card-donate .cd-kofi { padding:0 14px !important; font-size:13.5px !important; }
 }
 /* Phones and small windows: slim bar with the donation message */
 @media (max-width:899px) {
@@ -941,10 +941,46 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
 #cdCustomInp { -moz-appearance:textfield; appearance:textfield; }
 #cdCustomInp::-webkit-inner-spin-button, #cdCustomInp::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
 @media (min-width:900px) {
-  .hero > .card-donate #cdCustom { padding:0 10px 0 13px !important; }
+  .hero .card-donate #cdCustom { padding:0 10px 0 13px !important; }
   #cdCustomInp::placeholder { font-size:12.5px; font-weight:500; }
 }
 @media (max-width:420px) { .card-donate .cd-pay { max-width:132px; } .card-donate > h2#cdH2 { font-size:13.5px !important; line-height:1.25 !important; } .card-donate > p#cdP { font-size:12.5px !important; } }
+</style>
+<style id="swu-grid-2027">
+/* One grid for the page (Jan 2027): 528 tool + 32 gutter + 360 side = 920, and header, cards and footer share those two outer edges.
+   Spaces come from 8/16/24/32. The side column holds the donation card and the comment box and scrolls with the page: nothing sticky, no entrance animation. */
+.topbar-inner { max-width:920px !important; }
+.swu-side { min-width:0; }
+#feedbackForm { flex-direction:column !important; flex-wrap:nowrap !important; align-items:stretch; max-width:none !important; margin:0 !important; gap:8px !important; }
+#feedbackForm label { display:block; font-size:14px; line-height:1.45; color:var(--muted); text-align:left; }
+#feedbackForm label + input, #feedbackForm label + textarea { margin:0; }
+#feedbackForm textarea { flex:1 0 auto; height:88px; min-height:88px !important; line-height:1.45; padding:12px 16px !important; }
+#feedbackForm textarea + label { margin-top:8px; }
+#feedbackForm textarea, #feedbackForm input[type="email"] { border:1px solid color-mix(in srgb,var(--muted) 70%,transparent) !important; }
+#feedbackForm textarea:focus, #feedbackForm input[type="email"]:focus { border-color:var(--accent) !important; }
+#feedbackForm input[type="email"] { height:44px; min-height:44px; padding:0 16px !important; border-radius:14px !important; }
+#feedbackForm #feedbackNote { margin:0 0 8px !important; }
+#feedbackForm button { width:100%; min-height:44px !important; transform:none !important; background:transparent !important; color:var(--accent) !important; border:1.5px solid var(--accent) !important; }
+#feedbackForm button:hover { background:var(--accent) !important; color:#fff !important; }
+#secFeedback { display:flex; flex-direction:column; max-width:520px; margin:16px auto 24px !important; padding:24px !important; border-radius:22px; transition:none !important; }
+#secFeedback h2 { margin:0 0 8px !important; }
+#feedbackForm { flex:1 0 auto; }
+.swu-col { transform-origin:0 0 !important; }
+@media (max-width:899px) { #secFeedback { padding:20px !important; } }
+@media (max-width:559px) { .hero .tool-card { max-width:none !important; } }
+@media (min-width:900px) {
+  header { padding-left:24px !important; padding-right:24px !important; }
+  .hero { padding:32px 24px !important; grid-template-columns:minmax(0,528px) 360px !important; column-gap:32px !important; }
+  .hero > .swu-side { grid-column:2; grid-row:1 / span 12; display:flex; flex-direction:column; gap:24px; }
+  .hero .card-donate { flex:none; padding:24px !important; box-shadow:var(--card-shadow) !important; }
+  .hero .tool-card { max-width:none !important; margin-left:0 !important; margin-right:0 !important; }
+  .hero h1, .hero .hero-sub { text-align:left !important; margin-left:0 !important; margin-right:0 !important; }
+  .hero .swu-tabs { margin-left:0 !important; margin-right:auto !important; }
+  #secFeedback { flex:1 0 auto; width:auto; max-width:none; margin:0 !important; box-shadow:var(--card-shadow) !important; }
+  #feedbackForm textarea { max-height:220px; }
+  footer > p { max-width:920px; margin-left:auto !important; margin-right:auto !important; text-align:left; }
+  .hero .card-donate .donate-social { text-align:left !important; }
+}
 </style>
 </head>
 <body>
@@ -1021,6 +1057,7 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
     <p id="cardHint">Halte diesen Tab sichtbar: Wird das Fenster minimiert oder komplett verdeckt, gibt der Browser die Sperre frei. Du arbeitest in einer anderen App? Nutze das schwebende Mini-Fenster.</p>
   </div>
   <div id="support"></div>
+  <div class="swu-side" id="swuSide">
   <div class="card-donate" id="cardDonateBlock">
     <p class="section-tag" id="cdTag">UNABHÄNGIGES PROJEKT</p>
     <h2 id="cdH2">Damit ScreenWakeUp kostenlos und werbefrei bleibt, brauchen wir deine Hilfe.</h2>
@@ -1044,18 +1081,18 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
     </div>
     <p class="donate-social" id="cdSocial">Self-funded by one person. No ads, no investors, no data for sale.</p>
   </div>
-</section>
-
 <!-- ═══════════════════════════════ FEEDBACK ═══════════════════════════════ -->
-<div class="section reveal feedback-section" id="secFeedback">
+<div class="section feedback-section" id="secFeedback">
   <p class="section-tag" id="feedbackTag">Feedback</p>
   <h2 id="feedbackH2">Hinterlasse einen Kommentar</h2>
   <p class="lead" id="feedbackLead">Sag uns, was du dir wünschst und wie wir den Dienst für dich besser machen können.</p>
   <form class="feedback-form" name="feedback" method="POST" id="feedbackForm">
       <input type="hidden" name="form-name" value="feedback">
     <input type="text" name="name" id="feedbackNameInput" placeholder="Dein Name (optional)" autocomplete="off">
-    <textarea name="message" id="feedbackMsgInput" placeholder="Erzähl uns, wie und wofür du es nutzt, was du dir wünschst und wie wir den Dienst für dich besser machen können." required></textarea>
-    <input type="email" name="_replyto" id="feedbackEmailInput" placeholder="Your email (optional — only if you'd like a reply)" autocomplete="email" inputmode="email">
+    <label id="feedbackMsgLabel" for="feedbackMsgInput">Erzähl uns, wie und wofür du es nutzt, was du dir wünschst und wie wir den Dienst für dich besser machen können.</label>
+    <textarea name="message" id="feedbackMsgInput" required></textarea>
+    <label id="feedbackEmailLabel" for="feedbackEmailInput">Your email (optional — only if you'd like a reply)</label>
+    <input type="email" name="_replyto" id="feedbackEmailInput" autocomplete="email" inputmode="email">
     <p id="feedbackNote" style="color:var(--muted);font-size:12px;margin:-4px 0 0;text-align:left">Used only to reply to you. No list, no newsletter.</p>
     <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 
@@ -1063,6 +1100,8 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
   </form>
   <p class="feedback-sent" id="feedbackSent">✓ Danke für deine Nachricht!</p>
 </div>
+  </div>
+</section>
 
 <div id="help" class="help-panel" role="dialog" aria-label="Hilfe & FAQ">
 <div class="help-top"><strong>Hilfe & FAQ</strong><button type="button" class="help-close" id="helpClose">Schließen ✕</button></div>
@@ -1645,7 +1684,7 @@ function setLang(l) {
   document.getElementById('feedbackH2').textContent = t.feedbackH2;
   document.getElementById('feedbackLead').textContent = t.feedbackLead;
   document.getElementById('feedbackNameInput').placeholder = t.feedbackName;
-  document.getElementById('feedbackMsgInput').placeholder = t.feedbackMsg;
+  document.getElementById('feedbackMsgLabel').textContent = t.feedbackMsg;
   document.getElementById('feedbackBtn').textContent = t.feedbackBtn;
   document.getElementById('feedbackSent').textContent = t.feedbackSent;
 
@@ -2286,8 +2325,8 @@ function shareApp() {
 ──────────────────────────────────────────── */
 const FEEDBACK_EMAIL_I18N = {"en": ["Your email (optional — only if you'd like a reply)", "Used only to reply to you. No list, no newsletter."], "es": ["Tu correo (opcional, solo si quieres respuesta)", "Solo se usa para responderte. No hay lista ni boletín."], "pt": ["Seu e-mail (opcional, só se quiser resposta)", "Usado só para responder a você. Sem lista, sem newsletter."], "fr": ["Votre e-mail (facultatif, seulement si vous souhaitez une réponse)", "Utilisé uniquement pour vous répondre. Ni liste, ni newsletter."], "de": ["Deine E-Mail (optional, nur wenn du eine Antwort möchtest)", "Wird nur für die Antwort verwendet. Keine Liste, kein Newsletter."], "ja": ["メールアドレス（任意・返信をご希望の場合のみ）", "返信にのみ使用します。メーリングリストやニュースレターはありません。"], "ru": ["Ваш e-mail (необязательно, только если хотите ответ)", "Используется только для ответа. Никаких рассылок."], "it": ["La tua email (facoltativa, solo se vuoi una risposta)", "Usata solo per risponderti. Nessuna lista, nessuna newsletter."], "ko": ["이메일 (선택 사항, 답변을 원하실 때만)", "답변 용도로만 사용합니다. 메일링 리스트나 뉴스레터는 없습니다."], "zh": ["你的邮箱（可选，仅在需要回复时填写）", "仅用于回复你。没有邮件列表，也没有通讯。"]};
 function applyFeedbackEmail(l){
-  const s = FEEDBACK_EMAIL_I18N[l] || FEEDBACK_EMAIL_I18N.en, i = document.getElementById('feedbackEmailInput'), n = document.getElementById('feedbackNote');
-  if (i) i.placeholder = s[0]; if (n) n.textContent = s[1];
+  const s = FEEDBACK_EMAIL_I18N[l] || FEEDBACK_EMAIL_I18N.en, i = document.getElementById('feedbackEmailLabel'), n = document.getElementById('feedbackNote');
+  if (i) i.textContent = s[0]; if (n) n.textContent = s[1];
 }
 { const _slFb = setLang; setLang = function(l){ _slFb(l); applyFeedbackEmail(l); }; applyFeedbackEmail(lang); }
 document.getElementById('feedbackForm').addEventListener('submit', async function(e) {
@@ -2678,20 +2717,30 @@ var hero = document.querySelector('.hero'), card = document.querySelector('.tool
 if(!hero || !card) return;
 try{ if('scrollRestoration' in history && !location.hash) history.scrollRestoration = 'manual'; }catch(_){}
 var col = document.createElement('div'); col.className = 'swu-col';
-Array.prototype.slice.call(hero.children).forEach(function(el){ if(el.id !== 'cardDonateBlock') col.appendChild(el); });
+Array.prototype.slice.call(hero.children).forEach(function(el){ if(el.id !== 'swuSide') col.appendChild(el); });
 hero.insertBefore(col, hero.firstChild);
 var raf = 0;
 function fit(){
   raf = 0;
-  col.style.transform = ''; col.style.marginBottom = '';
+  var side = document.getElementById('swuSide'), wide = innerWidth >= 900;
+  col.style.transform = ''; col.style.marginBottom = ''; col.style.width = '';
   var bar = document.getElementById('cardDonateBlock'), reserve = 12;
   if(bar && getComputedStyle(bar).position === 'fixed') reserve += bar.getBoundingClientRect().height + 10;
   var top = col.getBoundingClientRect().top + scrollY, bottom = card.getBoundingClientRect().bottom + scrollY;
   var avail = innerHeight - top - reserve, need = bottom - top;
   if(need > avail && avail > 0){
     var s = Math.max(0.5, avail / need);
+    col.style.width = (100 / s).toFixed(2) + '%';   // scaled down, the column still fills its place in the grid
     col.style.transform = 'scale(' + s.toFixed(3) + ')';
     col.style.marginBottom = (-(col.offsetHeight * (1 - s))).toFixed(0) + 'px';
+  }
+  // Both columns end on the same line; what opens later ("More options", install tip) doesn't stretch the comment box
+  var on = false; try{ on = active; }catch(_){}   // while the tool is on, the side column keeps the height it had
+  if(side && !wide) side.style.minHeight = '';
+  if(side && wide && !on){
+    var h = card.getBoundingClientRect().bottom - side.getBoundingClientRect().top, k = s || 1;
+    ['morePanel', 'swuInstall'].forEach(function(id){ var x = document.getElementById(id); if(x && !x.hidden) h -= x.getBoundingClientRect().height + 12 * k; });
+    side.style.minHeight = Math.round(h) + 'px';
   }
 }
 function req(){ if(!raf) raf = requestAnimationFrame(fit); }

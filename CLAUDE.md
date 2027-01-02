@@ -46,6 +46,8 @@ Honesty positioning: the site deliberately does **not** simulate mouse/keyboard 
 
 **English home layout** (`swu-home-2027`, `swu-home-js`, root `index.html` only): one labelled power button; Focus timer, custom minutes and chime sit under "More options"; on phones the donation bar appears after the first use.
 
+**Page grid** (`swu-grid-2027`, five full pages; a short version on the five light pages): on computers, 528 px tool + 32 px gutter + 360 px side column = 920 px, and the header and footer use the same two outer edges. The side column (`#swuSide`) holds the donation card and the comment box; both scroll with the page, never sticky, no entrance animation. Spaces are 8/16/24/32. The comment form is one column with visible labels (`feedbackMsgLabel`, `feedbackEmailLabel`), not placeholders. `fit()` widens the tool column when it scales it down, so its edges stay on the grid.
+
 **Analytics:** Google Analytics 4 (`G-WKJ8R82KQZ`) is active; events go through a `track()` helper. There is no ad code anywhere in the site and there must not be: the copy promises "no ads" in several places (index.html and the donation strings), so do not add ad scaffolding.
 
 **Feedback form:** Posts to Formspree (`https://formspree.io/f/xlgqdzqj`) via `fetch` in the `feedbackForm` submit handler (present on the main page and every `<lang>/index.html`). Success is shown only on HTTP 200; failures show the localized `feedbackErr` message.

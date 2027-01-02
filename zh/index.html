@@ -373,6 +373,23 @@ body.help-open { overflow:hidden; }
 .tool-card .pulse-wrap { display:none !important; }
 </style>
 <style id="swu-v8-lite">@media (max-width:700px){ #pipBtn, .pip-caption { display:none !important; } }</style>
+<style id="swu-grid-2027">
+/* Comment box: same edges as the tool above it, one column, labels outside the fields */
+#feedbackForm { flex-direction:column !important; flex-wrap:nowrap !important; align-items:stretch; max-width:none !important; margin:0 !important; gap:8px !important; }
+#feedbackForm label { display:block; font-size:14px; line-height:1.45; color:var(--muted); text-align:left; }
+#feedbackForm label + input, #feedbackForm label + textarea { margin:0; }
+#feedbackForm textarea { flex:1 0 auto; height:88px; min-height:88px !important; line-height:1.45; padding:12px 16px !important; }
+#feedbackForm textarea + label { margin-top:8px; }
+#feedbackForm textarea, #feedbackForm input[type="email"] { border:1px solid color-mix(in srgb,var(--muted) 70%,transparent) !important; }
+#feedbackForm textarea:focus, #feedbackForm input[type="email"]:focus { border-color:var(--accent) !important; }
+#feedbackForm input[type="email"] { height:44px; min-height:44px; padding:0 16px !important; border-radius:14px !important; }
+#feedbackForm #feedbackNote { margin:0 0 8px !important; }
+#feedbackForm button { width:100%; min-height:44px !important; transform:none !important; background:transparent !important; color:var(--accent) !important; border:1.5px solid var(--accent) !important; }
+#feedbackForm button:hover { background:var(--accent) !important; color:#fff !important; }
+.feedback-top { max-width:480px; margin:24px auto !important; padding:24px !important; }
+.feedback-form input, .feedback-form textarea { width:100%; box-sizing:border-box; }
+@media (max-width:508px) { .feedback-top { margin:16px 14px 24px !important; padding:20px !important; } }
+</style>
 </head>
 <body>
 <header>
@@ -422,8 +439,10 @@ body.help-open { overflow:hidden; }
   <h2>告诉我们你的想法</h2>
   <form class="feedback-form" id="feedbackForm">
     <input type="text" name="name" placeholder="你的名字（可选）" autocomplete="off">
-    <textarea name="message" placeholder="告诉我们你怎么用、用来做什么、希望它有什么功能，以及我们如何为你改进这项服务。" required></textarea>
-    <input type="email" name="_replyto" id="feedbackEmailInput" placeholder="你的邮箱（可选，仅在需要回复时填写）" autocomplete="email" inputmode="email">
+    <label id="feedbackMsgLabel" for="feedbackMsgInput">告诉我们你怎么用、用来做什么、希望它有什么功能，以及我们如何为你改进这项服务。</label>
+    <textarea name="message" id="feedbackMsgInput" required></textarea>
+    <label id="feedbackEmailLabel" for="feedbackEmailInput">你的邮箱（可选，仅在需要回复时填写）</label>
+    <input type="email" name="_replyto" id="feedbackEmailInput" autocomplete="email" inputmode="email">
     <p id="feedbackNote" style="color:var(--muted);font-size:12px;margin:-4px 0 0;text-align:left">仅用于回复你。没有邮件列表，也没有通讯。</p>
     <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <button type="submit" id="feedbackBtn">发送 →</button>
