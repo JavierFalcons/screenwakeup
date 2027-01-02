@@ -42,11 +42,11 @@ Honesty positioning: the site deliberately does **not** simulate mouse/keyboard 
 
 **Theming:** `data-theme="dark|light"` attribute on `<html>`, set by a small script in `<head>` before first paint: it follows the system setting until the visitor clicks the theme button, which stores `swu-theme` (and the older `ka-theme`). A lone `ka-theme=light` is not a choice: older versions stored it for everybody. CSS variables in `:root` and `[data-theme="light"]` drive all colors.
 
-**Install row** (`swu-install-js`, five full pages): offers the browser's own install prompt (Chrome/Edge) or the iPhone steps (Safari 18.4+), only after the tool has been turned on. `swu-pwa-lang` makes the installed app open in the language it was installed from.
+**Install row** (`swu-install-js`, six full pages): offers the browser's own install prompt (Chrome/Edge) or the iPhone steps (Safari 18.4+), only after the tool has been turned on. `swu-pwa-lang` makes the installed app open in the language it was installed from.
 
 **English home layout** (`swu-home-2027`, `swu-home-js`, root `index.html` only): one labelled power button; Focus timer, custom minutes and chime sit under "More options"; on phones the donation bar appears after the first use.
 
-**Page grid** (`swu-grid-2027`, five full pages; a short version on the five light pages): on computers, 528 px tool + 32 px gutter + 360 px side column = 920 px, and the header and footer use the same two outer edges. The side column (`#swuSide`) holds the donation card and the comment box; both scroll with the page, never sticky, no entrance animation. Spaces are 8/16/24/32. The comment form is one column with visible labels (`feedbackMsgLabel`, `feedbackEmailLabel`), not placeholders. `swu-equal-2027`: title row across both columns, then the tool card and the side column share top and bottom (grid stretch; the comment field takes up the slack) and the donation card has its own color (`--don-*`). `fit()` only scales the tool column below 900 px.
+**Page grid** (`swu-grid-2027`, six full pages; a short version on the four light pages): on computers, 528 px tool + 32 px gutter + 360 px side column = 920 px, and the header and footer use the same two outer edges. The side column (`#swuSide`) holds the donation card and the comment box; both scroll with the page, never sticky, no entrance animation. Spaces are 8/16/24/32. The comment form is one column with visible labels (`feedbackMsgLabel`, `feedbackEmailLabel`), not placeholders. `swu-equal-2027`: title row across both columns, then the tool card and the side column share top and bottom (grid stretch; the comment field takes up the slack) and the donation card has its own color (`--don-*`). `fit()` only scales the tool column below 900 px.
 
 **Analytics:** Google Analytics 4 (`G-WKJ8R82KQZ`) is active; events go through a `track()` helper. There is no ad code anywhere in the site and there must not be: the copy promises "no ads" in several places (index.html and the donation strings), so do not add ad scaffolding.
 
@@ -55,7 +55,7 @@ Honesty positioning: the site deliberately does **not** simulate mouse/keyboard 
 ## Page inventory
 
 - `index.html` — the app (English / x-default).
-- `<lang>/index.html` — full app translations (es, pt, fr, de, ja, ru, it, ko, zh), hand-maintained.
+- `<lang>/index.html` — app translations, hand-maintained: full pages in es, pt, fr, de, ja; light pages in ru, it, ko, zh.
 - `<slug>/index.html` and `<lang>/<slug>/index.html` — SEO landing pages for the 4 slugs; non-English ones are generated (see Commands) for es/pt/fr/de/ja/ru only — it/ko/zh have the app page but no landing pages.
 - `about/`, `privacy/`, `terms/` — static content pages.
 
