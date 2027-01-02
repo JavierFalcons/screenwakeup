@@ -15,6 +15,11 @@
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#1E2A78">
 
+<script>/* Before first paint: follow the system's light/dark setting unless the visitor chose one here. "ka-theme" alone is no choice: older versions stored "light" for everybody. */
+(function(d){var t=null;try{t=localStorage.getItem('swu-theme')||(localStorage.getItem('ka-theme')==='dark'?'dark':null);if(localStorage.getItem('swu-used'))d.classList.add('swu-used');}catch(e){}
+function ask(){if(location.hash==='#support')d.classList.add('swu-used');}ask();addEventListener('hashchange',ask);   // a link to the donation card always shows it
+d.setAttribute('data-theme',t||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__swuInstall=e;dispatchEvent(new Event('swu-installable'));});})(document.documentElement);</script>
   <!-- hreflang for international SEO -->
   <link rel="alternate" hreflang="en" href="https://screenwakeup.com/">
   <link rel="alternate" hreflang="es" href="https://screenwakeup.com/es/">
@@ -884,6 +889,15 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
   #fsBtn { flex:1 1 100%; justify-content:center; min-height:48px !important; }
 }
 </style>
+<style id="swu-install-css">
+.swu-install { display:flex; align-items:center; gap:12px; max-width:560px; margin:10px auto 6px; padding:12px 10px 12px 16px; border-radius:20px; background:var(--bg); border:1px solid var(--border); text-align:left; box-sizing:border-box; }
+.swu-install[hidden] { display:none; }
+.swu-install .si-txt { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:13px; line-height:1.4; color:var(--muted); }
+.swu-install .si-txt strong { font-size:15px; color:var(--text); }
+#siBtn { flex:none; min-height:44px; padding:0 18px; border:none; border-radius:999px; background:var(--accent); color:#fff; font:700 14px "Helvetica Neue",Helvetica,Arial,sans-serif; cursor:pointer; }
+[data-theme="dark"] #siBtn { color:#0F1330; }
+#siNo { flex:none; width:40px; height:44px; border:none; background:transparent; color:var(--muted); font-size:22px; line-height:1; cursor:pointer; }
+</style>
 <style id="swu-v10">
 .swu-col { transform-origin:50% 0; min-width:0; }
 /* Donation: compact white card beside the tool on desktop, never on top of it */
@@ -976,6 +990,7 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
 
     <div class="pip-card" id="pipCard"><span class="pip-ic" aria-hidden="true"></span><div class="pip-txt"><strong id="pipCardTitle">Schwebendes Fenster (empfohlen)</strong><span class="pip-caption" id="pipCaption">Öffnet eine kleine, immer sichtbare Uhr, die den Bildschirm wach hält, während du in anderen Apps arbeitest</span></div><div class="pip-act"><label class="pip-auto"><input type="checkbox" id="pipAuto" checked><span id="pipAutoTxt">Automatisch öffnen</span></label><button id="pipBtn" onclick="togglePiP()" title="Öffnet eine kleine, immer sichtbare Uhr, die den Bildschirm wach hält, während du in anderen Apps arbeitest"><span id="pipLabel">Schwebendes Mini-Fenster</span></button></div></div>
 
+    <div class="swu-install" id="swuInstall" hidden><div class="si-txt"><strong id="siH"></strong><span id="siP"></span></div><button type="button" id="siBtn"></button><button type="button" id="siNo" aria-label="">&times;</button></div>
     <!-- Extra buttons: Pomodoro + Fullscreen + Audio -->
     <div class="tool-extras">
       <button class="tool-extra-btn" id="pomodoroBtn" onclick="togglePomodoro()"><span id="pomodoroLabel">Pomodoro</span></button>
@@ -1512,15 +1527,20 @@ const LANG = {
 /* ────────────────────────────────────────────
    THEME
 ──────────────────────────────────────────── */
-let theme = localStorage.getItem('ka-theme') || 'light';
+let theme = document.documentElement.getAttribute('data-theme') || 'light';   // set in <head>: the visitor's choice, else the system setting
 function applyTheme(t) {
   theme = t;
   document.documentElement.setAttribute('data-theme', t);
   document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
-  localStorage.setItem('ka-theme', t);
 }
-function toggleTheme() { applyTheme(theme === 'dark' ? 'light' : 'dark'); }
+function toggleTheme() {
+  applyTheme(theme === 'dark' ? 'light' : 'dark');
+  try { localStorage.setItem('swu-theme', theme); localStorage.setItem('ka-theme', theme); } catch (e) {}   // only a click counts as a choice
+}
 applyTheme(theme);
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+  if (!localStorage.getItem('swu-theme') && localStorage.getItem('ka-theme') !== 'dark') applyTheme(e.matches ? 'dark' : 'light');
+}); } catch (e) {}
 
 /* ────────────────────────────────────────────
    LANGUAGE
@@ -2590,6 +2610,48 @@ togglePiP = function(){
 };
 var tb = document.getElementById('toggleBtn');
 if(tb) new MutationObserver(function(){ setTimeout(render, 30); }).observe(tb, { attributes:true, attributeFilter:['class'] });
+})();
+</script>
+<script id="swu-install-js">
+/* Offer to install the site, only after it has been used. Chrome/Edge: the browser's own prompt. iPhone/iPad: where to tap
+   (Safari 18.4+ only: before that, iOS did not honour the wake lock inside Home Screen apps). Other browsers: nothing. */
+(function(){
+var T = {"en": ["Use it often?", "Install it and open it in one click, like an app. Still free.", "Install", "Tap Share, then “Add to Home Screen”.", "Not now"], "es": ["¿La usas seguido?", "Instálala y ábrela con un clic, como una app. Sigue siendo gratis.", "Instalar", "Toca Compartir y luego “Agregar a inicio”.", "Ahora no"], "pt": ["Usa com frequência?", "Instale e abra com um clique, como um app. Continua grátis.", "Instalar", "Toque em Compartilhar e depois em “Adicionar à Tela de Início”.", "Agora não"], "fr": ["Vous l'utilisez souvent ?", "Installez-le et ouvrez-le en un clic, comme une app. Toujours gratuit.", "Installer", "Touchez Partager, puis « Sur l'écran d'accueil ».", "Pas maintenant"], "de": ["Nutzt du es oft?", "Installiere es und öffne es mit einem Klick, wie eine App. Weiterhin kostenlos.", "Installieren", "Tippe auf Teilen und dann auf „Zum Home-Bildschirm“.", "Nicht jetzt"], "ja": ["よく使いますか？", "インストールすると、アプリのようにワンクリックで開けます。無料のままです。", "インストール", "共有をタップして「ホーム画面に追加」を選んでください。", "今はしない"], "ru": ["Часто пользуетесь?", "Установите и открывайте одним нажатием, как приложение. По-прежнему бесплатно.", "Установить", "Нажмите «Поделиться», затем «На экран „Домой“».", "Не сейчас"], "it": ["Lo usi spesso?", "Installalo e aprilo con un clic, come un'app. Sempre gratis.", "Installa", "Tocca Condividi, poi “Aggiungi alla schermata Home”.", "Non ora"], "ko": ["자주 사용하시나요?", "설치하면 앱처럼 한 번의 클릭으로 열 수 있습니다. 계속 무료입니다.", "설치", "공유를 누른 다음 ‘홈 화면에 추가’를 누르세요.", "나중에"], "zh": ["经常使用吗？", "安装后像应用一样一键打开，依然免费。", "安装", "点按“共享”，再点按“添加到主屏幕”。", "暂不"]};
+var box = document.getElementById('swuInstall'), b = document.getElementById('siBtn'), no = document.getElementById('siNo'), tb = document.getElementById('toggleBtn');
+if(!box || !tb) return;
+function get(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }
+function put(k, v){ try{ localStorage.setItem(k, v); }catch(_){} }
+var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+var ver = (ua.match(/Version\/(\d+)\.(\d+)/) || []).slice(1).map(Number);
+var iosOk = ios && ver.length === 2 && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua) && (ver[0] > 18 || (ver[0] === 18 && ver[1] >= 4));
+var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+var seen = false;
+function words(){
+  var t = T[lang] || T.en, how = !window.__swuInstall && iosOk;
+  document.getElementById('siH').textContent = t[0];
+  document.getElementById('siP').textContent = how ? t[3] : t[1];
+  b.textContent = t[2]; b.style.display = how ? 'none' : ''; no.setAttribute('aria-label', t[4]);
+}
+function show(){
+  var ok = !standalone && get('swu-used') && (+(get('swu-install-hide') || 0) < Date.now()) && (window.__swuInstall || iosOk);
+  if(ok) words();
+  box.hidden = !ok;
+  if(ok && !seen){ seen = true; track('install_shown', { how: window.__swuInstall ? 'prompt' : 'ios' }); }
+}
+function used(){ if(tb.classList.contains('on')){ put('swu-used', '1'); document.documentElement.classList.add('swu-used'); show(); } }
+new MutationObserver(used).observe(tb, { attributes:true, attributeFilter:['class'] });
+addEventListener('swu-installable', show);
+b.addEventListener('click', function(){
+  var p = window.__swuInstall; if(!p) return;
+  window.__swuInstall = null; track('install_click');
+  put('swu-pwa-lang', lang);                                        // the installed app opens in this language
+  p.prompt();
+  p.userChoice.then(function(r){ track('install_' + r.outcome); if(r.outcome !== 'accepted') put('swu-install-hide', String(Date.now() + 30 * 864e5)); show(); });
+});
+no.addEventListener('click', function(){ put('swu-install-hide', String(Date.now() + 30 * 864e5)); track('install_later'); show(); });
+addEventListener('appinstalled', function(){ put('swu-pwa-lang', lang); window.__swuInstall = null; track('install_done'); show(); });
+var _sl = setLang; setLang = function(l){ _sl(l); if(!box.hidden) words(); };
+show();
 })();
 </script>
 <script id="swu-v11-js">

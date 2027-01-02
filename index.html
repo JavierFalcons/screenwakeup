@@ -19,6 +19,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ScreenWakeUp">
 
+<script>/* Before first paint: follow the system's light/dark setting unless the visitor chose one here. "ka-theme" alone is no choice: older versions stored "light" for everybody. */
+(function(d){var t=null;try{t=localStorage.getItem('swu-theme')||(localStorage.getItem('ka-theme')==='dark'?'dark':null);if(localStorage.getItem('swu-used'))d.classList.add('swu-used');}catch(e){}
+function ask(){if(location.hash==='#support')d.classList.add('swu-used');}ask();addEventListener('hashchange',ask);   // a link to the donation card always shows it
+d.setAttribute('data-theme',t||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__swuInstall=e;dispatchEvent(new Event('swu-installable'));});})(document.documentElement);</script>
   <!-- hreflang for international SEO -->
   <link rel="alternate" hreflang="en" href="https://screenwakeup.com/">
   <link rel="alternate" hreflang="es" href="https://screenwakeup.com/es/">
@@ -99,8 +104,8 @@
         { "@type": "Question", "name": "How do I prevent Away status in Microsoft Teams?", "acceptedAnswer": { "@type": "Answer", "text": "Open screenwakeup.com and click Keep Screen Awake. It keeps your screen on and your computer unlocked — and a locked or sleeping computer is the most common reason Teams switches you to Away. Honest limitation: no website can simulate real mouse or keyboard input (browsers block that for security), so after long full inactivity Teams' own idle timer can still change your status." } },
         { "@type": "Question", "name": "How do I stay active in Slack without moving my mouse?", "acceptedAnswer": { "@type": "Answer", "text": "Keep your computer awake with screenwakeup.com. Slack shows you as Active while your machine is awake with Slack open — it's sleep and screen lock that flip you to Away. Note: no browser tool can fake real keyboard or mouse input; anything claiming to press keys system-wide from a web page is overpromising." } },
         { "@type": "Question", "name": "How do I prevent Zoom from showing me as Away?", "acceptedAnswer": { "@type": "Answer", "text": "Activate screenwakeup.com before your session. It prevents the screen sleep and system lock that usually trigger Zoom's inactive status. Browser pages cannot simulate real user activity at the OS level, so during very long full inactivity the app may still mark you Away." } },
-        { "@type": "Question", "name": "Is there a free online Pomodoro timer?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — ScreenWakeUp has a built-in Pomodoro timer. Click 🍅 Pomodoro in the tool. It runs 25-minute work sessions with 5-minute breaks, keeps your screen on automatically, and plays a gentle audio chime at the end of each session." } },
-        { "@type": "Question", "name": "Can I set a custom screen awake duration?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Type any number of minutes in the custom timer field (e.g. 47, 90, 180) and click Custom. The screen stays on for exactly that duration, beyond the preset 30min/1h/2h/4h options." } },
+        { "@type": "Question", "name": "Is there a free online Pomodoro timer?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — ScreenWakeUp has a built-in Pomodoro timer. Open More options and choose Focus timer. It runs 25-minute work sessions with 5-minute breaks, keeps your screen on automatically, and plays a gentle audio chime at the end of each session." } },
+        { "@type": "Question", "name": "Can I set a custom screen awake duration?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Type any number of minutes under More options (e.g. 47, 90, 180) and click Set. The screen stays on for exactly that duration, beyond the preset 30min/1h/2h/4h options." } },
         { "@type": "Question", "name": "Is there a fullscreen clock for presentations?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Click ⛶ Fullscreen in screenwakeup.com. It shows a large digital clock with the date, keeps your screen awake, and fills the entire display — perfect for presentations, reception screens, or dashboards." } },
         { "@type": "Question", "name": "Is there a free Caffeine app alternative online?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — ScreenWakeUp is a free browser-based Caffeine alternative. No download required: open screenwakeup.com in any browser and click one button. It uses the modern Wake Lock API and works on Mac, Windows, and mobile." } },
         { "@type": "Question", "name": "How do I keep my screen awake on Windows 11 for free?", "acceptedAnswer": { "@type": "Answer", "text": "Open screenwakeup.com in Chrome or Edge on Windows 11 and click 'Keep Screen Awake'. It prevents your screen from timing out without changing any Windows power settings. Free with no install." } },
@@ -638,7 +643,7 @@
   #fsStatus { font-size:14px; color:rgba(94,224,192,.6); margin-top:24px; letter-spacing:1px; text-transform:uppercase; }
   #fsExit { position:fixed; top:20px; right:24px; font-size:13px; color:#8892a4; padding:8px 16px; border:1px solid rgba(255,255,255,.12); border-radius:8px; background:#181b2a; }
 </style>
-<script>document.documentElement.className+=" js";try{var q=(location.search.match(/[?&]lang=(en|es|pt|fr|de|ja|ru|it|ko|zh)\b/)||[])[1];localStorage.setItem("ka-lang",q||"en");}catch(e){}</script>
+<script>document.documentElement.className+=" js";try{var q=(location.search.match(/[?&]lang=(en|es|pt|fr|de|ja|ru|it|ko|zh)\b/)||[])[1];localStorage.setItem("ka-lang",q||(/[?&]utm_source=pwa\b/.test(location.search)&&localStorage.getItem("swu-pwa-lang"))||"en");}catch(e){}</script>
 <style id="swu-redesign-2026">
 /* ═══ 2026 redesign: Helvetica, warm neutral + indigo (trust) + amber (support) + green (awake) ═══ */
 :root, [data-theme="light"] {
@@ -922,6 +927,15 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
   #fsBtn { flex:1 1 100%; justify-content:center; min-height:48px !important; }
 }
 </style>
+<style id="swu-install-css">
+.swu-install { display:flex; align-items:center; gap:12px; max-width:560px; margin:10px auto 6px; padding:12px 10px 12px 16px; border-radius:20px; background:var(--bg); border:1px solid var(--border); text-align:left; box-sizing:border-box; }
+.swu-install[hidden] { display:none; }
+.swu-install .si-txt { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:13px; line-height:1.4; color:var(--muted); }
+.swu-install .si-txt strong { font-size:15px; color:var(--text); }
+#siBtn { flex:none; min-height:44px; padding:0 18px; border:none; border-radius:999px; background:var(--accent); color:#fff; font:700 14px "Helvetica Neue",Helvetica,Arial,sans-serif; cursor:pointer; }
+[data-theme="dark"] #siBtn { color:#0F1330; }
+#siNo { flex:none; width:40px; height:44px; border:none; background:transparent; color:var(--muted); font-size:22px; line-height:1; cursor:pointer; }
+</style>
 <style id="swu-v10">
 .swu-col { transform-origin:50% 0; min-width:0; }
 /* Donation: compact white card beside the tool on desktop, never on top of it */
@@ -953,6 +967,39 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
   .card-donate > p#cdP { display:block !important; grid-column:1; grid-row:2; min-width:0; font-size:13px !important; line-height:1.35 !important; margin:0 !important; text-align:left; color:var(--text) !important; }
   .card-donate .cd-pay { grid-column:2; grid-row:1 / span 2; align-self:center; }
 }
+</style>
+<style id="swu-home-2027">
+/* Home, Jan 2027: one thing to do on arrival. The button says what it does, secondary tools wait under "More options",
+   and on phones the donation bar appears once the tool has been used. */
+.hero h1 { letter-spacing:-.045em !important; }
+.hero .hero-sub { display:block !important; margin:0 auto 16px !important; font-size:15px !important; max-width:560px; }
+#toggleBtn { width:clamp(132px,24vh,196px) !important; height:clamp(132px,24vh,196px) !important; gap:clamp(6px,1vh,10px) !important; padding:0 20px !important; font:700 clamp(13px,1.9vh,16px)/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif !important; }
+#toggleBtn::before { width:clamp(36px,6.4vh,54px) !important; height:clamp(36px,6.4vh,54px) !important; }
+#toggleBtn.on { color:#0B3D1C !important; }
+#toggleBtn:focus-visible, .tool-card button:focus-visible, .pill:focus-visible { outline:3px solid var(--support); outline-offset:3px; }
+#toggleBtn:not(.on) ~ #cardTitle { display:none !important; }
+#toggleBtn:not(.on) ~ #cardStatus { margin-top:18px !important; font-size:15px !important; }
+html[lang="en"] .pip-card #pipCaption { display:block !important; }
+.hero h1, .hero .hero-sub, #cardStatus { text-wrap:balance; }
+.pip-card { margin-top:14px; }
+#moreBtn::after { content:""; width:7px; height:7px; margin:-4px 0 0 9px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); transition:transform .15s; }
+#moreBtn[aria-expanded="true"]::after { transform:rotate(-135deg); margin-top:3px; }
+#morePanel { max-width:560px; margin:12px auto 0; padding:14px; border-radius:20px; background:var(--bg); box-sizing:border-box; }
+#morePanel[hidden] { display:none; }
+#morePanel .swu-tabs { margin:0 auto 12px !important; max-width:380px; width:100%; box-sizing:border-box; }
+#morePanel .custom-row { display:flex !important; }
+body.swu-focus #morePanel .custom-row { display:none !important; }
+#morePanel .more-extras { margin-top:8px !important; }
+@media (max-width:899px) { html:not(.swu-used) .card-donate { display:none !important; } html:not(.swu-used) body { padding-bottom:0; } }
+@media (max-width:700px) {
+  .hero .hero-sub { font-size:14px !important; margin-bottom:12px !important; }
+  #toggleBtn { width:clamp(140px,25vh,190px) !important; height:clamp(140px,25vh,190px) !important; }
+  .tool-extras #fsBtn { flex:0 1 auto; min-height:44px !important; }
+  #moreBtn { min-height:44px !important; }
+  .dur-btn { padding:8px 10px !important; }
+  body.swu-on .hero .hero-sub { display:none !important; }
+}
+@media (max-width:345px) { .dur-btn { padding:8px 6px !important; } .tool-extra-btn { padding:0 10px !important; } }
 </style>
 </head>
 <body>
@@ -990,9 +1037,8 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
 <!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
 <section class="hero" aria-label="Tool">
   <div class="hero-tag" id="heroTag">Free · No download · No account</div>
-  <div class="swu-tabs" role="tablist" aria-label="Mode"><button type="button" role="tab" id="tabAwake" aria-selected="true">Keep awake</button><button type="button" role="tab" id="tabFocus" aria-selected="false">Focus timer</button></div>
-  <h1 id="heroH1">Keep Your <span>Screen Awake</span><br>Instantly</h1>
-  <p class="hero-sub" id="heroSub">Prevent your screen from sleeping or locking. Works on Windows, Mac, iPhone and Android — no install needed.</p>
+  <h1 id="heroH1">Keep your <span>screen awake</span></h1>
+  <p class="hero-sub" id="heroSub">Free, in your browser. Works on Windows, Mac, iPhone and Android.</p>
 
   <div class="tool-card">
     <div class="pulse-wrap">
@@ -1001,36 +1047,39 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
     </div>
     <button id="toggleBtn">Keep Screen Awake</button>
     <p id="cardTitle">Screen sleeping</p>
-    <p  id="cardStatus">Press the button to keep your screen on</p>
+    <p  id="cardStatus">Your screen won't dim or lock while it's on.</p>
 
     <div class="dur-row">
-      <button class="dur-btn sel" data-min="0">∞</button>
+      <button class="dur-btn sel" data-min="0">No limit</button>
       <button class="dur-btn"     data-min="30">30 min</button>
       <button class="dur-btn"     data-min="60">1 h</button>
       <button class="dur-btn"     data-min="120">2 h</button>
       <button class="dur-btn"     data-min="240">4 h</button>
     </div>
 
-    <!-- Custom timer -->
-    <div class="custom-row">
-      <input type="number" id="customMin" min="1" max="9999" placeholder="min" />
-      <button id="customBtn" onclick="applyCustomTimer()">Custom</button>
-    </div>
 
-    <div class="pip-card" id="pipCard"><span class="pip-ic" aria-hidden="true"></span><div class="pip-txt"><strong id="pipCardTitle">Floating window (recommended)</strong><span class="pip-caption" id="pipCaption">Opens a small always-on-top clock that keeps your screen awake while you work in other apps</span></div><div class="pip-act"><label class="pip-auto"><input type="checkbox" id="pipAuto" checked><span id="pipAutoTxt">Open automatically</span></label><button id="pipBtn" onclick="togglePiP()" title="Opens a small always-on-top clock that keeps your screen awake while you work in other apps"><span id="pipLabel">Floating mini-window</span></button></div></div>
+    <div class="pip-card" id="pipCard"><span class="pip-ic" aria-hidden="true"></span><div class="pip-txt"><strong id="pipCardTitle">Floating window</strong><span class="pip-caption" id="pipCaption">Keeps your screen awake while you use other apps</span></div><div class="pip-act"><label class="pip-auto"><input type="checkbox" id="pipAuto" checked><span id="pipAutoTxt">Open automatically</span></label><button id="pipBtn" onclick="togglePiP()" title="Opens a small always-on-top clock that keeps your screen awake while you work in other apps"><span id="pipLabel">Floating mini-window</span></button></div></div>
 
-    <!-- Extra buttons: Pomodoro + Fullscreen + Audio -->
+    <div class="swu-install" id="swuInstall" hidden><div class="si-txt"><strong id="siH"></strong><span id="siP"></span></div><button type="button" id="siBtn"></button><button type="button" id="siNo" aria-label="">&times;</button></div>
+    <!-- Fullscreen stays in view; Focus timer, custom minutes and chime live under "More options" -->
     <div class="tool-extras">
-      <button class="tool-extra-btn" id="pomodoroBtn" onclick="togglePomodoro()"><span id="pomodoroLabel">Pomodoro</span></button>
       <button class="tool-extra-btn" id="fsBtn"       onclick="enterFullscreen()"><span id="fsLabel">Fullscreen</span></button>
-      <button class="tool-extra-btn" id="audioBtn"    onclick="toggleAudio()"><span id="audioLabel">Sound alert</span></button>
+      <button type="button" class="tool-extra-btn" id="moreBtn" aria-expanded="false" aria-controls="morePanel"><span id="moreLabel">More options</span></button>
+    </div>
+    <div id="morePanel" hidden>
+    <div class="swu-tabs" role="tablist" aria-label="Mode"><button type="button" role="tab" id="tabAwake" aria-selected="true">Keep awake</button><button type="button" role="tab" id="tabFocus" aria-selected="false">Focus timer</button></div>
+    <div class="custom-row">
+      <input type="number" id="customMin" min="1" max="9999" placeholder="min" aria-label="Minutes" />
+      <button id="customBtn" onclick="applyCustomTimer()">Set</button>
+    </div>
+      <div class="tool-extras more-extras"><button class="tool-extra-btn" id="pomodoroBtn" onclick="togglePomodoro()"><span id="pomodoroLabel">Pomodoro</span></button><button class="tool-extra-btn" id="audioBtn"    onclick="toggleAudio()"><span id="audioLabel">Sound alert</span></button></div>
     </div>
     <div id="pomodoroDisplay"></div>
 
     <div class="timer-txt" id="timerTxt"></div>
     <div class="prog-wrap" id="progWrap"><div class="prog-bar" id="progBar"></div></div>
     <div id="sessionClock"></div>
-    <p id="cardHint">Keep this tab visible — if you minimize the window or another app fully covers it, the browser releases the lock. Working in another app? Use the floating mini-window or Fullscreen.</p>
+    <p id="cardHint">Keep this page in view. If you switch to another app, your screen can turn off.</p>
   </div>
   <div id="support"></div>
   <div class="card-donate" id="cardDonateBlock">
@@ -1211,8 +1260,8 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
     <details><summary>How do I prevent Away status in Microsoft Teams?</summary><p>Open screenwakeup.com and click Keep Screen Awake. It keeps your screen on and your computer unlocked — and a locked or sleeping computer is the most common reason Teams switches you to Away. Honest limitation: no website can simulate real mouse or keyboard input (browsers block that for security), so after long full inactivity Teams' own idle timer can still change your status.</p></details>
     <details><summary>How do I stay active in Slack without moving my mouse?</summary><p>Keep your computer awake with screenwakeup.com. Slack shows you as Active while your machine is awake with Slack open — it's sleep and screen lock that flip you to Away. Note: no browser tool can fake real keyboard or mouse input; anything claiming to press keys system-wide from a web page is overpromising.</p></details>
     <details><summary>How do I prevent Zoom from showing me as Away?</summary><p>Activate screenwakeup.com before your session. It prevents the screen sleep and system lock that usually trigger Zoom's inactive status. Browser pages cannot simulate real user activity at the OS level, so during very long full inactivity the app may still mark you Away.</p></details>
-    <details><summary>Is there a free online Pomodoro timer?</summary><p>Yes — ScreenWakeUp has a built-in Pomodoro timer. Click 🍅 Pomodoro in the tool. It runs 25-minute work sessions with 5-minute breaks, keeps your screen on automatically, and plays a gentle audio chime at the end of each session.</p></details>
-    <details><summary>Can I set a custom screen awake duration?</summary><p>Yes. Type any number of minutes in the custom timer field (e.g. 47, 90, 180) and click Custom. The screen stays on for exactly that duration, beyond the preset 30min/1h/2h/4h options.</p></details>
+    <details><summary>Is there a free online Pomodoro timer?</summary><p>Yes — ScreenWakeUp has a built-in Pomodoro timer. Open More options and choose Focus timer. It runs 25-minute work sessions with 5-minute breaks, keeps your screen on automatically, and plays a gentle audio chime at the end of each session.</p></details>
+    <details><summary>Can I set a custom screen awake duration?</summary><p>Yes. Type any number of minutes under More options (e.g. 47, 90, 180) and click Set. The screen stays on for exactly that duration, beyond the preset 30min/1h/2h/4h options.</p></details>
     <details><summary>Is there a fullscreen clock for presentations?</summary><p>Yes. Click ⛶ Fullscreen in screenwakeup.com. It shows a large digital clock with the date, keeps your screen awake, and fills the entire display — perfect for presentations, reception screens, or dashboards.</p></details>
     <details><summary>Is there a free Caffeine app alternative online?</summary><p>Yes — ScreenWakeUp is a free browser-based Caffeine alternative. No download required: open screenwakeup.com in any browser and click one button. It uses the modern Wake Lock API and works on Mac, Windows, and mobile.</p></details>
     <details><summary>How do I keep my screen awake on Windows 11 for free?</summary><p>Open screenwakeup.com in Chrome or Edge on Windows 11 and click 'Keep Screen Awake'. It prevents your screen from timing out without changing any Windows power settings. Free with no install.</p></details>
@@ -1288,14 +1337,14 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
 const LANG = {
   en: {
     heroTag: "Free · No download · No account",
-    heroH1: `Keep Your <span>Screen Awake</span><br>Instantly`,
-    heroSub: "Prevent your screen from sleeping or locking. Works on Windows, Mac, iPhone and Android — no install needed.",
+    heroH1: `Keep your <span>screen awake</span>`,
+    heroSub: "Free, in your browser. Works on Windows, Mac, iPhone and Android.",
     cardOff: "Screen sleeping", cardOn: "Screen active",
-    statusOff: "Press the button to keep your screen on",
+    statusOff: "Your screen won't dim or lock while it's on.",
     statusOn:  "Wake Lock active — screen will stay on",
     statusFb: "Compatibility mode — this browser has no Wake Lock API, so the lock can't be confirmed. Check that the screen stays on for the first few minutes.",
     btnOn:  "Keep Screen Awake", btnOff: "Stop",
-    cardHint: "Keep this tab visible — if you minimize the window or another app fully covers it, the browser releases the lock. Working in another app? Use the floating mini-window or Fullscreen.",
+    cardHint: "Keep this page in view. If you switch to another app, your screen can turn off.",
     pipLabel:"Floating mini-window",pipLabelOn:"✕ Close mini-window",pipTitle:"Opens a small always-on-top clock that keeps your screen awake while you work in other apps",lockLost:"⚠️ The lock switched off while this tab was hidden. Use the floating mini-window or Fullscreen when you work in other apps.",lockLostVisible:"⚠️ Your system switched the lock off (battery saver?). Press the button to turn it back on.",
     timerLeft: "remaining", timerActive: "Active for", sessionPhrase: "keeping your screen awake",
     timerExpired: "Time's up! Screen lock re-enabled.",
@@ -1334,8 +1383,8 @@ const LANG = {
       ["How do I prevent Away status in Microsoft Teams?","Open screenwakeup.com and click Keep Screen Awake. It keeps your screen on and your computer unlocked — and a locked or sleeping computer is the most common reason Teams switches you to Away. Honest limitation: no website can simulate real mouse or keyboard input (browsers block that for security), so after long full inactivity Teams' own idle timer can still change your status."],
       ["How do I stay active in Slack without moving my mouse?","Keep your computer awake with screenwakeup.com. Slack shows you as Active while your machine is awake with Slack open — it's sleep and screen lock that flip you to Away. Note: no browser tool can fake real keyboard or mouse input; anything claiming to press keys system-wide from a web page is overpromising."],
       ["How do I prevent Zoom from showing me as Away?","Activate screenwakeup.com before your session. It prevents the screen sleep and system lock that usually trigger Zoom's inactive status. Browser pages cannot simulate real user activity at the OS level, so during very long full inactivity the app may still mark you Away."],
-      ["Is there a free online Pomodoro timer?","Yes — ScreenWakeUp has a built-in Pomodoro timer. Click 🍅 Pomodoro in the tool. It runs 25-minute work sessions with 5-minute breaks, keeps your screen on automatically, and plays a gentle audio chime at the end of each session."],
-      ["Can I set a custom screen awake duration?","Yes. Type any number of minutes in the custom timer field (e.g. 47, 90, 180) and click Custom. The screen stays on for exactly that duration, beyond the preset 30min/1h/2h/4h options."],
+      ["Is there a free online Pomodoro timer?","Yes — ScreenWakeUp has a built-in Pomodoro timer. Open More options and choose Focus timer. It runs 25-minute work sessions with 5-minute breaks, keeps your screen on automatically, and plays a gentle audio chime at the end of each session."],
+      ["Can I set a custom screen awake duration?","Yes. Type any number of minutes under More options (e.g. 47, 90, 180) and click Set. The screen stays on for exactly that duration, beyond the preset 30min/1h/2h/4h options."],
       ["Is there a fullscreen clock for presentations?","Yes. Click ⛶ Fullscreen in screenwakeup.com. It shows a large digital clock with the date, keeps your screen awake, and fills the entire display — perfect for presentations, reception screens, or dashboards."],
       ["Is there a free Caffeine app alternative online?","Yes — ScreenWakeUp is a free browser-based Caffeine alternative. No download required: open screenwakeup.com in any browser and click one button. It uses the modern Wake Lock API and works on Mac, Windows, and mobile."],
       ["How do I keep my screen awake on Windows 11 for free?","Open screenwakeup.com in Chrome or Edge on Windows 11 and click 'Keep Screen Awake'. It prevents your screen from timing out without changing any Windows power settings. Free with no install."],
@@ -1354,8 +1403,8 @@ const LANG = {
     whyProH:"✦ ScreenWakeUp (browser)",whyConH:"Desktop apps / extensions",
     whyPro1:"Works in 2 seconds — no install",whyPro2:"No admin permissions needed",whyPro3:"Works on any device or OS",whyPro4:"Nothing stored on your computer",whyPro5:"Always up to date automatically",whyPro6:"100% free, no subscription",
     whyCon1:"Requires download and install",whyCon2:"Often needs admin rights",whyCon3:"Platform-specific (Mac only, etc.)",whyCon4:"Runs in background, uses resources",whyCon5:"Manual updates required",whyCon6:"Many charge $2–$10/month",
-    durLabels:{0:"∞",30:"30 min",60:"1 h",120:"2 h",240:"4 h"},
-    customBtn:"Custom",customPlaceholder:"min",
+    durLabels:{0:"No limit",30:"30 min",60:"1 h",120:"2 h",240:"4 h"},
+    customBtn:"Set",customPlaceholder:"min",
     pomodoroLabel:"Pomodoro",fsLabel:"Fullscreen",audioLabel:"Sound alert",
     pomodoroWork:"🍅 Work",pomodoroBreak:"☕ Break",pomodoroSession:"Session",
     pomodoroStop:"Stop Pomodoro"
@@ -2076,15 +2125,20 @@ const LANG = {
 /* ────────────────────────────────────────────
    THEME
 ──────────────────────────────────────────── */
-let theme = localStorage.getItem('ka-theme') || 'light';
+let theme = document.documentElement.getAttribute('data-theme') || 'light';   // set in <head>: the visitor's choice, else the system setting
 function applyTheme(t) {
   theme = t;
   document.documentElement.setAttribute('data-theme', t);
   document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
-  localStorage.setItem('ka-theme', t);
 }
-function toggleTheme() { applyTheme(theme === 'dark' ? 'light' : 'dark'); }
+function toggleTheme() {
+  applyTheme(theme === 'dark' ? 'light' : 'dark');
+  try { localStorage.setItem('swu-theme', theme); localStorage.setItem('ka-theme', theme); } catch (e) {}   // only a click counts as a choice
+}
 applyTheme(theme);
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+  if (!localStorage.getItem('swu-theme') && localStorage.getItem('ka-theme') !== 'dark') applyTheme(e.matches ? 'dark' : 'light');
+}); } catch (e) {}
 
 /* ────────────────────────────────────────────
    LANGUAGE
@@ -2116,7 +2170,7 @@ function setLang(l) {
   document.getElementById('cardHint').textContent = t.cardHint;
   var pipL = document.getElementById('pipLabel'); if (pipL) pipL.textContent = document.pictureInPictureElement ? (t.pipLabelOn || t.pipLabel) : t.pipLabel;
   var pipB = document.getElementById('pipBtn'); if (pipB && t.pipTitle) pipB.title = t.pipTitle;
-  var pipC = document.getElementById('pipCaption'); if (pipC && t.pipTitle) pipC.textContent = t.pipTitle;
+  var pipC = document.getElementById('pipCaption'); if (pipC && t.pipTitle) pipC.textContent = l === 'en' ? 'Keeps your screen awake while you use other apps' : t.pipTitle;
 
   // Duration buttons
   document.querySelectorAll('.dur-btn').forEach(b => {
@@ -3054,7 +3108,7 @@ p.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest(
 if(/^#(faq|help|sec)/i.test(location.hash))op();window.addEventListener('hashchange',function(){if(/^#(faq|help|sec)/i.test(location.hash))op();});})();</script>
 <script id="swu-v4-js">
 (function(){
-var V4 = {"en": {"tabAwake": "Keep awake", "tabFocus": "Focus timer", "pipCardTitle": "Floating window (recommended)", "pipAuto": "Open automatically", "allSet": "You're all set."}, "es": {"tabAwake": "Mantener activa", "tabFocus": "Temporizador de enfoque", "pipCardTitle": "Ventana flotante (recomendada)", "pipAuto": "Abrir automáticamente", "allSet": "Todo listo."}, "pt": {"tabAwake": "Manter ativa", "tabFocus": "Timer de foco", "pipCardTitle": "Janela flutuante (recomendada)", "pipAuto": "Abrir automaticamente", "allSet": "Tudo pronto."}, "fr": {"tabAwake": "Garder allumé", "tabFocus": "Minuteur de concentration", "pipCardTitle": "Fenêtre flottante (recommandée)", "pipAuto": "Ouvrir automatiquement", "allSet": "C'est parti."}, "de": {"tabAwake": "Wach halten", "tabFocus": "Fokus-Timer", "pipCardTitle": "Schwebendes Fenster (empfohlen)", "pipAuto": "Automatisch öffnen", "allSet": "Alles bereit."}, "ja": {"tabAwake": "スリープ防止", "tabFocus": "集中タイマー", "pipCardTitle": "フローティングウィンドウ（おすすめ）", "pipAuto": "自動で開く", "allSet": "準備完了。"}, "ru": {"tabAwake": "Не гасить экран", "tabFocus": "Таймер фокуса", "pipCardTitle": "Плавающее окно (рекомендуем)", "pipAuto": "Открывать автоматически", "allSet": "Всё готово."}, "it": {"tabAwake": "Schermo acceso", "tabFocus": "Timer focus", "pipCardTitle": "Finestra fluttuante (consigliata)", "pipAuto": "Apri automaticamente", "allSet": "Tutto pronto."}, "ko": {"tabAwake": "화면 켜두기", "tabFocus": "집중 타이머", "pipCardTitle": "플로팅 창(추천)", "pipAuto": "자동으로 열기", "allSet": "준비 완료."}, "zh": {"tabAwake": "保持常亮", "tabFocus": "专注计时", "pipCardTitle": "悬浮小窗（推荐）", "pipAuto": "自动打开", "allSet": "一切就绪。"}};
+var V4 = {"en": {"tabAwake": "Keep awake", "tabFocus": "Focus timer", "pipCardTitle": "Floating window", "pipAuto": "Open automatically", "allSet": "You're all set."}, "es": {"tabAwake": "Mantener activa", "tabFocus": "Temporizador de enfoque", "pipCardTitle": "Ventana flotante (recomendada)", "pipAuto": "Abrir automáticamente", "allSet": "Todo listo."}, "pt": {"tabAwake": "Manter ativa", "tabFocus": "Timer de foco", "pipCardTitle": "Janela flutuante (recomendada)", "pipAuto": "Abrir automaticamente", "allSet": "Tudo pronto."}, "fr": {"tabAwake": "Garder allumé", "tabFocus": "Minuteur de concentration", "pipCardTitle": "Fenêtre flottante (recommandée)", "pipAuto": "Ouvrir automatiquement", "allSet": "C'est parti."}, "de": {"tabAwake": "Wach halten", "tabFocus": "Fokus-Timer", "pipCardTitle": "Schwebendes Fenster (empfohlen)", "pipAuto": "Automatisch öffnen", "allSet": "Alles bereit."}, "ja": {"tabAwake": "スリープ防止", "tabFocus": "集中タイマー", "pipCardTitle": "フローティングウィンドウ（おすすめ）", "pipAuto": "自動で開く", "allSet": "準備完了。"}, "ru": {"tabAwake": "Не гасить экран", "tabFocus": "Таймер фокуса", "pipCardTitle": "Плавающее окно (рекомендуем)", "pipAuto": "Открывать автоматически", "allSet": "Всё готово."}, "it": {"tabAwake": "Schermo acceso", "tabFocus": "Timer focus", "pipCardTitle": "Finestra fluttuante (consigliata)", "pipAuto": "Apri automaticamente", "allSet": "Tutto pronto."}, "ko": {"tabAwake": "화면 켜두기", "tabFocus": "집중 타이머", "pipCardTitle": "플로팅 창(추천)", "pipAuto": "자동으로 열기", "allSet": "준비 완료."}, "zh": {"tabAwake": "保持常亮", "tabFocus": "专注计时", "pipCardTitle": "悬浮小窗（推荐）", "pipAuto": "自动打开", "allSet": "一切就绪。"}};
 var tb = document.getElementById('toggleBtn'); if(!tb) return;
 var h1 = document.getElementById('heroH1');
 var tA = document.getElementById('tabAwake'), tF = document.getElementById('tabFocus');
@@ -3198,6 +3252,61 @@ var tb = document.getElementById('toggleBtn');
 if(tb) new MutationObserver(function(){ setTimeout(render, 30); }).observe(tb, { attributes:true, attributeFilter:['class'] });
 })();
 </script>
+<script id="swu-home-js">
+/* "More options": closed on a first visit, and open again for whoever used something in it */
+(function(){
+var M = {"en": "More options", "es": "Más opciones", "pt": "Mais opções", "fr": "Plus d'options", "de": "Mehr Optionen", "ja": "その他のオプション", "ru": "Ещё", "it": "Altre opzioni", "ko": "추가 옵션", "zh": "更多选项"};
+var b = document.getElementById('moreBtn'), p = document.getElementById('morePanel');
+if(!b || !p) return;
+function open(o){ p.hidden = !o; b.setAttribute('aria-expanded', o ? 'true' : 'false'); try{ localStorage.setItem('swu-more', o ? '1' : '0'); }catch(_){} }
+try{ if(localStorage.getItem('swu-more') === '1') open(true); }catch(_){}
+b.addEventListener('click', function(){ open(p.hidden); if(!p.hidden) track('more_open'); });
+var _sl = setLang; setLang = function(l){ _sl(l); document.getElementById('moreLabel').textContent = M[l] || M.en; };
+setLang(lang);
+})();
+</script>
+<script id="swu-install-js">
+/* Offer to install the site, only after it has been used. Chrome/Edge: the browser's own prompt. iPhone/iPad: where to tap
+   (Safari 18.4+ only: before that, iOS did not honour the wake lock inside Home Screen apps). Other browsers: nothing. */
+(function(){
+var T = {"en": ["Use it often?", "Install it and open it in one click, like an app. Still free.", "Install", "Tap Share, then “Add to Home Screen”.", "Not now"], "es": ["¿La usas seguido?", "Instálala y ábrela con un clic, como una app. Sigue siendo gratis.", "Instalar", "Toca Compartir y luego “Agregar a inicio”.", "Ahora no"], "pt": ["Usa com frequência?", "Instale e abra com um clique, como um app. Continua grátis.", "Instalar", "Toque em Compartilhar e depois em “Adicionar à Tela de Início”.", "Agora não"], "fr": ["Vous l'utilisez souvent ?", "Installez-le et ouvrez-le en un clic, comme une app. Toujours gratuit.", "Installer", "Touchez Partager, puis « Sur l'écran d'accueil ».", "Pas maintenant"], "de": ["Nutzt du es oft?", "Installiere es und öffne es mit einem Klick, wie eine App. Weiterhin kostenlos.", "Installieren", "Tippe auf Teilen und dann auf „Zum Home-Bildschirm“.", "Nicht jetzt"], "ja": ["よく使いますか？", "インストールすると、アプリのようにワンクリックで開けます。無料のままです。", "インストール", "共有をタップして「ホーム画面に追加」を選んでください。", "今はしない"], "ru": ["Часто пользуетесь?", "Установите и открывайте одним нажатием, как приложение. По-прежнему бесплатно.", "Установить", "Нажмите «Поделиться», затем «На экран „Домой“».", "Не сейчас"], "it": ["Lo usi spesso?", "Installalo e aprilo con un clic, come un'app. Sempre gratis.", "Installa", "Tocca Condividi, poi “Aggiungi alla schermata Home”.", "Non ora"], "ko": ["자주 사용하시나요?", "설치하면 앱처럼 한 번의 클릭으로 열 수 있습니다. 계속 무료입니다.", "설치", "공유를 누른 다음 ‘홈 화면에 추가’를 누르세요.", "나중에"], "zh": ["经常使用吗？", "安装后像应用一样一键打开，依然免费。", "安装", "点按“共享”，再点按“添加到主屏幕”。", "暂不"]};
+var box = document.getElementById('swuInstall'), b = document.getElementById('siBtn'), no = document.getElementById('siNo'), tb = document.getElementById('toggleBtn');
+if(!box || !tb) return;
+function get(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }
+function put(k, v){ try{ localStorage.setItem(k, v); }catch(_){} }
+var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+var ver = (ua.match(/Version\/(\d+)\.(\d+)/) || []).slice(1).map(Number);
+var iosOk = ios && ver.length === 2 && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua) && (ver[0] > 18 || (ver[0] === 18 && ver[1] >= 4));
+var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+var seen = false;
+function words(){
+  var t = T[lang] || T.en, how = !window.__swuInstall && iosOk;
+  document.getElementById('siH').textContent = t[0];
+  document.getElementById('siP').textContent = how ? t[3] : t[1];
+  b.textContent = t[2]; b.style.display = how ? 'none' : ''; no.setAttribute('aria-label', t[4]);
+}
+function show(){
+  var ok = !standalone && get('swu-used') && (+(get('swu-install-hide') || 0) < Date.now()) && (window.__swuInstall || iosOk);
+  if(ok) words();
+  box.hidden = !ok;
+  if(ok && !seen){ seen = true; track('install_shown', { how: window.__swuInstall ? 'prompt' : 'ios' }); }
+}
+function used(){ if(tb.classList.contains('on')){ put('swu-used', '1'); document.documentElement.classList.add('swu-used'); show(); } }
+new MutationObserver(used).observe(tb, { attributes:true, attributeFilter:['class'] });
+addEventListener('swu-installable', show);
+b.addEventListener('click', function(){
+  var p = window.__swuInstall; if(!p) return;
+  window.__swuInstall = null; track('install_click');
+  put('swu-pwa-lang', lang);                                        // the installed app opens in this language
+  p.prompt();
+  p.userChoice.then(function(r){ track('install_' + r.outcome); if(r.outcome !== 'accepted') put('swu-install-hide', String(Date.now() + 30 * 864e5)); show(); });
+});
+no.addEventListener('click', function(){ put('swu-install-hide', String(Date.now() + 30 * 864e5)); track('install_later'); show(); });
+addEventListener('appinstalled', function(){ put('swu-pwa-lang', lang); window.__swuInstall = null; track('install_done'); show(); });
+var _sl = setLang; setLang = function(l){ _sl(l); if(!box.hidden) words(); };
+show();
+})();
+</script>
 <script id="swu-v11-js">
 /* Keep the whole tool card on screen: open at the top and, if the window is
    too short, scale the tool column (never the donation card) to fit. */
@@ -3216,6 +3325,7 @@ function fit(){
   if(bar && getComputedStyle(bar).position === 'fixed') reserve += bar.getBoundingClientRect().height + 10;
   var top = col.getBoundingClientRect().top + scrollY, bottom = card.getBoundingClientRect().bottom + scrollY;
   var avail = innerHeight - top - reserve, need = bottom - top;
+  ['morePanel', 'swuInstall'].forEach(function(id){ var x = document.getElementById(id); if(x && !x.hidden) need -= x.getBoundingClientRect().height + 12; });
   if(need > avail && avail > 0){
     var s = Math.max(0.5, avail / need);
     col.style.transform = 'scale(' + s.toFixed(3) + ')';

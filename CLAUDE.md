@@ -40,7 +40,11 @@ The file changes often, so locate code by grepping for the function names below.
 
 Honesty positioning: the site deliberately does **not** simulate mouse/keyboard input (browsers block it, and the copy says so). Do not add fake-activity / jiggler code — it contradicts the product's stated stance in the FAQ and translations.
 
-**Theming:** `data-theme="dark|light"` attribute on `<html>`, persisted to `localStorage` key `ka-theme`. CSS variables in `:root` and `[data-theme="light"]` drive all colors.
+**Theming:** `data-theme="dark|light"` attribute on `<html>`, set by a small script in `<head>` before first paint: it follows the system setting until the visitor clicks the theme button, which stores `swu-theme` (and the older `ka-theme`). A lone `ka-theme=light` is not a choice: older versions stored it for everybody. CSS variables in `:root` and `[data-theme="light"]` drive all colors.
+
+**Install row** (`swu-install-js`, five full pages): offers the browser's own install prompt (Chrome/Edge) or the iPhone steps (Safari 18.4+), only after the tool has been turned on. `swu-pwa-lang` makes the installed app open in the language it was installed from.
+
+**English home layout** (`swu-home-2027`, `swu-home-js`, root `index.html` only): one labelled power button; Focus timer, custom minutes and chime sit under "More options"; on phones the donation bar appears after the first use.
 
 **Analytics:** Google Analytics 4 (`G-WKJ8R82KQZ`) is active; events go through a `track()` helper. There is no ad code anywhere in the site and there must not be: the copy promises "no ads" in several places (index.html and the donation strings), so do not add ad scaffolding.
 
