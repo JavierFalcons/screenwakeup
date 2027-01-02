@@ -1008,6 +1008,13 @@ body.swu-focus #morePanel .custom-row { display:none !important; }
   .card-donate .cd-kofi { white-space:normal !important; text-align:center; line-height:1.2 !important; padding:6px 16px !important; font-size:13.5px !important; }
   .card-donate > p#cdP { grid-column:1 / -1 !important; grid-row:2; margin-top:3px !important; }
 }
+/* The amount hint has to fit beside the button in every language: no number arrows, slightly smaller hint */
+#cdCustomInp { -moz-appearance:textfield; appearance:textfield; }
+#cdCustomInp::-webkit-inner-spin-button, #cdCustomInp::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+@media (min-width:900px) {
+  .hero > .card-donate #cdCustom { padding:0 10px 0 13px !important; }
+  #cdCustomInp::placeholder { font-size:12.5px; font-weight:500; }
+}
 @media (max-width:420px) { .card-donate .cd-pay { max-width:132px; } .card-donate > h2#cdH2 { font-size:13.5px !important; line-height:1.25 !important; } .card-donate > p#cdP { font-size:12.5px !important; } }
 </style>
 </head>
