@@ -139,6 +139,16 @@
     .fk-close{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:none;background:var(--surface2,#1f2338);color:var(--muted,#8892a4);font-size:13px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4)}
     .fk-close:hover{color:var(--text,#eef0f6)}
     @media (max-width:560px){.float-kofi-wrap{right:14px;bottom:14px}.float-kofi{width:48px;height:48px;font-size:21px}}
+      .swu-tool{display:flex;align-items:center;gap:20px;min-height:124px;margin:0 0 28px;padding:20px 24px;border:1px solid var(--border);border-radius:24px;background:var(--surface)}
+    .swu-tool button{flex:none;width:84px;height:84px;padding:0;border:0;border-radius:50%;cursor:pointer;color:#fff;background:radial-gradient(circle at 35% 28%,#4A58C8 0%,#2B3690 60%,#1A2263 100%);box-shadow:0 0 0 7px rgba(128,134,170,.2)}
+    .swu-tool.on button{background:radial-gradient(circle at 35% 28%,#7BEFA6 0%,#34C759 55%,#1F9D46 100%);box-shadow:0 0 0 7px rgba(52,199,89,.25)}
+    .swu-tool button:focus-visible{outline:3px solid #8C9BFF;outline-offset:8px}
+    .swu-tool button svg{display:block;width:40px;height:40px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+    .swu-tool strong,.swu-tool span{display:block}
+    .swu-tool strong{font-size:19px;line-height:1.3;letter-spacing:-.02em}
+    .swu-tool span{margin-top:2px;font-size:14px;line-height:1.5;color:var(--muted)}
+    .swu-tool a{display:inline-block;padding:8px 0 2px;font-size:14px;font-weight:600;color:var(--accent)}
+    @media (max-width:480px){.swu-tool{gap:16px;padding:18px 16px}.swu-tool button{width:72px;height:72px}.swu-tool strong{font-size:17px}}
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&text=screnwakup.&display=swap" rel="stylesheet">
 <style id="swu-v4">
@@ -166,6 +176,11 @@
   <p class="tag">iPhone &amp; iPad</p>
   <h1>How to keep your <span>iPhone screen on</span></h1>
   <p class="lead">Stop your iPhone or iPad screen from turning off: change Auto-Lock in Settings, or keep it on only while you need it with a free web page — no app, nothing to install.</p>
+
+  <div class="swu-tool" id="swuTool" data-full="https://screenwakeup.com/" data-on="On — your screen won&#x27;t sleep" data-keep="Keep this page visible while you need it." data-float="The small window keeps it on while you use other apps." data-lost="Your system turned it off, maybe to save battery. Tap again.">
+    <button type="button" id="swuToolBtn" aria-pressed="false" aria-labelledby="swuToolT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v8"/><path d="M6.6 6.9a7.6 7.6 0 1 0 10.8 0"/></svg></button>
+    <div><strong id="swuToolT">Tap to keep your screen on</strong><span id="swuToolS" role="status">Free · No download · No account</span><a href="https://screenwakeup.com/">Timers and clock in the full tool →</a></div>
+  </div>
 
   <p>Reading a recipe, following sheet music, scanning a QR menu, or watching a doc on your phone? iOS dims and locks the screen after your <strong>Auto-Lock</strong> timeout. You could dig into Settings every time — or just open ScreenWakeUp, which uses the <strong>Screen Wake Lock API</strong> (iOS 16.4+) to hold the screen on while the tab is open.</p>
 
@@ -251,5 +266,6 @@
   <button class="fk-close" id="floatKofiClose" aria-label="Hide">&times;</button>
 </div>
 <script>(function(){var w=document.getElementById("floatKofi");if(!w)return;if(+(localStorage.getItem("ka-float-hide")||0)>Date.now()){w.style.display="none";return;}var c=document.getElementById("floatKofiClose");if(c)c.addEventListener("click",function(e){e.preventDefault();w.style.display="none";localStorage.setItem("ka-float-hide",String(Date.now()+7*864e5));});})();</script>
+<script src="/guide-tool.js" defer></script>
 </body>
 </html>

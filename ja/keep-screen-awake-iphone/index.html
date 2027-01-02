@@ -181,9 +181,19 @@
     .fk-close{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:none;background:var(--surface2,#1f2338);color:var(--muted,#8892a4);font-size:13px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4)}
     .fk-close:hover{color:var(--text,#eef0f6)}
     @media (max-width:560px){.float-kofi-wrap{right:14px;bottom:14px}.float-kofi{width:48px;height:48px;font-size:21px}}
+    .swu-tool{display:flex;align-items:center;gap:20px;min-height:124px;margin:0 0 28px;padding:20px 24px;border:1px solid var(--border);border-radius:24px;background:var(--surface)}
+    .swu-tool button{flex:none;width:84px;height:84px;padding:0;border:0;border-radius:50%;cursor:pointer;color:#fff;background:radial-gradient(circle at 35% 28%,#4A58C8 0%,#2B3690 60%,#1A2263 100%);box-shadow:0 0 0 7px rgba(128,134,170,.2)}
+    .swu-tool.on button{background:radial-gradient(circle at 35% 28%,#7BEFA6 0%,#34C759 55%,#1F9D46 100%);box-shadow:0 0 0 7px rgba(52,199,89,.25)}
+    .swu-tool button:focus-visible{outline:3px solid #8C9BFF;outline-offset:8px}
+    .swu-tool button svg{display:block;width:40px;height:40px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+    .swu-tool strong,.swu-tool span{display:block}
+    .swu-tool strong{font-size:19px;line-height:1.3;letter-spacing:-.02em}
+    .swu-tool span{margin-top:2px;font-size:14px;line-height:1.5;color:var(--muted)}
+    .swu-tool a{display:inline-block;padding:8px 0 2px;font-size:14px;font-weight:600;color:var(--accent)}
+    @media (max-width:480px){.swu-tool{gap:16px;padding:18px 16px}.swu-tool button{width:72px;height:72px}.swu-tool strong{font-size:17px}}
   </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&text=screnwakup.&display=swap" rel="stylesheet">
-<style id="swu-v4">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&text=screnwakup.&display=swap" rel="stylesheet">
+  <style id="swu-v4">
 .logo.swu-wm, a.swu-wm { font-family:Unbounded,"Helvetica Neue",Helvetica,Arial,sans-serif !important; font-weight:700 !important; font-size:20px !important; letter-spacing:-0.03em !important; line-height:1 !important; color:#1E2A78 !important; text-decoration:none !important; white-space:nowrap; }
 .swu-wm b { font-weight:500; color:#6B73B0; }
 .swu-wm i { font-style:normal; color:#FFB547; }
@@ -207,6 +217,11 @@
   <p class="tag">iPhone・iPad</p>
   <h1>iPhone の<span>画面をスリープさせない</span>方法</h1>
   <p class="lead">iPhone や iPad の画面が消えないようにします — 自動ロックを変えず、アプリもインストールせずに。Safari で直接動作、無料。</p>
+
+  <div class="swu-tool" id="swuTool" data-full="https://screenwakeup.com/ja/" data-on="オン — 画面はスリープしません" data-keep="使っている間は、このページを表示したままにしてください。" data-float="他のアプリを使っている間も、小さいウィンドウが画面をオンに保ちます。" data-lost="システムがオフにしました（省電力のためかもしれません）。もう一度タップしてください。">
+    <button type="button" id="swuToolBtn" aria-pressed="false" aria-labelledby="swuToolT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v8"/><path d="M6.6 6.9a7.6 7.6 0 1 0 10.8 0"/></svg></button>
+    <div><strong id="swuToolT">タップして画面をオンに保つ</strong><span id="swuToolS" role="status">無料 · ダウンロード不要 · アカウント不要</span><a href="https://screenwakeup.com/ja/">タイマーと時計は全機能版で →</a></div>
+  </div>
 
     <p>レシピを読む、楽譜を追う、QR メニューを読み取る、スマホで資料を見る——iOS は<strong>自動ロック</strong>の時間が過ぎると画面を暗くしてロックします。毎回「設定」を開いてもいいですが、ScreenWakeUp を開けば、<strong>Screen Wake Lock API</strong>（iOS 16.4 以降）でタブが開いている間ずっと画面を点けたままにできます。</p>
   <div class="box"><strong>かんたん版:</strong> Safari で <a class="inline" href="https://screenwakeup.com/ja/">screenwakeup.com</a> を開く → <strong>「画面をスリープさせない」</strong>をタップ → タブを表示したままに。完了。</div>
@@ -281,5 +296,6 @@
   <button class="fk-close" id="floatKofiClose" aria-label="Hide">&times;</button>
 </div>
 <script>(function(){var w=document.getElementById("floatKofi");if(!w)return;if(+(localStorage.getItem("ka-float-hide")||0)>Date.now()){w.style.display="none";return;}var c=document.getElementById("floatKofiClose");if(c)c.addEventListener("click",function(e){e.preventDefault();w.style.display="none";localStorage.setItem("ka-float-hide",String(Date.now()+7*864e5));});})();</script>
+<script src="/guide-tool.js" defer></script>
 </body>
 </html>

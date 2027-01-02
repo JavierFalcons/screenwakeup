@@ -66,6 +66,38 @@ DONATE_CSS = """    .nav-kofi{display:inline-flex;align-items:center;gap:6px;bac
     .fk-close:hover{color:var(--text,#eef0f6)}
     @media (max-width:560px){.float-kofi-wrap{right:14px;bottom:14px}.float-kofi{width:48px;height:48px;font-size:21px}}"""
 
+# The on/off button inside every guide (behaviour: /guide-tool.js). Words match the app's own.
+TOOL_TEXT = {
+    "en": ["Tap to keep your screen on", "Free · No download · No account", "On — your screen won't sleep", "Keep this page visible while you need it.", "The small window keeps it on while you use other apps.", "Your system turned it off, maybe to save battery. Tap again.", "Timers and clock in the full tool →"],
+    "es": ["Toca para mantener la pantalla encendida", "Gratis · Sin descarga · Sin cuenta", "Encendida — tu pantalla no se apagará", "Deja esta página a la vista mientras la necesites.", "La ventanita la mantiene encendida mientras usas otras apps.", "Tu sistema la apagó, quizá por ahorro de batería. Toca otra vez.", "Temporizadores y reloj en la herramienta completa →"],
+    "pt": ["Toque para manter a tela ligada", "Grátis · Sem download · Sem conta", "Ligada — sua tela não vai apagar", "Deixe esta página visível enquanto precisar.", "A janelinha mantém a tela ligada enquanto você usa outros apps.", "Seu sistema desligou, talvez para economizar bateria. Toque de novo.", "Timers e relógio na ferramenta completa →"],
+    "fr": ["Touchez pour garder l’écran allumé", "Gratuit · Sans téléchargement · Sans compte", "Allumé — votre écran ne se mettra pas en veille", "Gardez cette page visible tant que vous en avez besoin.", "La petite fenêtre garde l’écran allumé pendant que vous utilisez d’autres apps.", "Votre système l’a désactivé, peut-être pour économiser la batterie. Touchez à nouveau.", "Minuteurs et horloge dans l’outil complet →"],
+    "de": ["Tippen, um den Bildschirm anzulassen", "Kostenlos · Kein Download · Kein Konto", "An — dein Bildschirm geht nicht aus", "Lass diese Seite sichtbar, solange du sie brauchst.", "Das kleine Fenster hält ihn an, während du andere Apps nutzt.", "Dein System hat es ausgeschaltet, vielleicht um Akku zu sparen. Tippe noch einmal.", "Timer und Uhr im vollständigen Tool →"],
+    "ja": ["タップして画面をオンに保つ", "無料 · ダウンロード不要 · アカウント不要", "オン — 画面はスリープしません", "使っている間は、このページを表示したままにしてください。", "他のアプリを使っている間も、小さいウィンドウが画面をオンに保ちます。", "システムがオフにしました（省電力のためかもしれません）。もう一度タップしてください。", "タイマーと時計は全機能版で →"],
+    "ru": ["Нажмите, чтобы экран не гас", "Бесплатно · Без загрузки · Без аккаунта", "Включено — экран не погаснет", "Оставьте эту страницу на виду, пока она нужна.", "Маленькое окно не даёт экрану погаснуть, пока вы в других приложениях.", "Система отключила это, возможно, ради экономии заряда. Нажмите ещё раз.", "Таймеры и часы в полной версии →"],
+}
+TOOL_CSS = """    .swu-tool{display:flex;align-items:center;gap:20px;min-height:124px;margin:0 0 28px;padding:20px 24px;border:1px solid var(--border);border-radius:24px;background:var(--surface)}
+    .swu-tool button{flex:none;width:84px;height:84px;padding:0;border:0;border-radius:50%;cursor:pointer;color:#fff;background:radial-gradient(circle at 35% 28%,#4A58C8 0%,#2B3690 60%,#1A2263 100%);box-shadow:0 0 0 7px rgba(128,134,170,.2)}
+    .swu-tool.on button{background:radial-gradient(circle at 35% 28%,#7BEFA6 0%,#34C759 55%,#1F9D46 100%);box-shadow:0 0 0 7px rgba(52,199,89,.25)}
+    .swu-tool button:focus-visible{outline:3px solid #8C9BFF;outline-offset:8px}
+    .swu-tool button svg{display:block;width:40px;height:40px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+    .swu-tool strong,.swu-tool span{display:block}
+    .swu-tool strong{font-size:19px;line-height:1.3;letter-spacing:-.02em}
+    .swu-tool span{margin-top:2px;font-size:14px;line-height:1.5;color:var(--muted)}
+    .swu-tool a{display:inline-block;padding:8px 0 2px;font-size:14px;font-weight:600;color:var(--accent)}
+    @media (max-width:480px){.swu-tool{gap:16px;padding:18px 16px}.swu-tool button{width:72px;height:72px}.swu-tool strong{font-size:17px}}"""
+TOOL_TAG = '<script src="/guide-tool.js" defer></script>'
+
+
+def tool_html(lang):
+    t = TOOL_TEXT[lang]
+    a = lambda v: html.escape(v, quote=True)
+    return (f'<div class="swu-tool" id="swuTool" data-full="{home_for(lang)}" data-on="{a(t[2])}" data-keep="{a(t[3])}" data-float="{a(t[4])}" data-lost="{a(t[5])}">\n'
+            f'    <button type="button" id="swuToolBtn" aria-pressed="false" aria-labelledby="swuToolT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v8"/><path d="M6.6 6.9a7.6 7.6 0 1 0 10.8 0"/></svg></button>\n'
+            f'    <div><strong id="swuToolT">{a(t[0])}</strong><span id="swuToolS" role="status">{a(t[1])}</span><a href="{home_for(lang)}">{a(t[6])}</a></div>\n'
+            f'  </div>')
+
+
 # Floating support button block (literal braces — kept out of the f-string template)
 FLOAT_TEMPLATE = '''<div class="float-kofi-wrap" id="floatKofi">
   <a class="float-kofi" href="{SUPURL}" target="_blank" rel="noopener" aria-label="{SUP}">☕</a>
@@ -203,6 +235,7 @@ def render(slug, lang):
   <style>
 {STYLE}
 {DONATE_CSS}
+{TOOL_CSS}
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&text=screnwakup.&display=swap" rel="stylesheet">
   <style id="swu-v4">
@@ -226,6 +259,8 @@ def render(slug, lang):
   <h1>{c['h1']}</h1>
   <p class="lead">{c['lead']}</p>
 
+  {tool_html(lang)}
+
   {body}
 
   <a href="{home}" class="cta">{c['cta']}</a>
@@ -248,6 +283,7 @@ def render(slug, lang):
 </footer>
 
 {float_html}
+{TOOL_TAG}
 </body>
 </html>
 """
@@ -275,6 +311,20 @@ def ensure_english_hreflang():
         canonical = f'  <link rel="canonical" href="{url_for(slug, "en")}">'
         html = html.replace(canonical, canonical + "\n" + hreflang_head(slug), 1)
         open(path, "w", encoding="utf-8").write(html)
+
+
+def ensure_english_tool():
+    """Put the on/off button into the hand-written English guides, or refresh it if it is there."""
+    for slug in SLUGS:
+        path = os.path.join(ROOT, slug, "index.html")
+        page = open(path, encoding="utf-8").read()
+        if 'id="swuTool"' in page:
+            page = re.sub(r'<div class="swu-tool".*?</div>\n  </div>', lambda m: tool_html("en"), page, count=1, flags=re.S)
+        else:
+            lead = re.search(r'<p class="lead">.*?</p>\n', page, re.S)
+            page = page[:lead.end()] + "\n  " + tool_html("en") + "\n" + page[lead.end():]
+            page = page.replace("</style>", TOOL_CSS + "\n  </style>", 1).replace("</body>", TOOL_TAG + "\n</body>", 1)
+        open(path, "w", encoding="utf-8").write(page)
 
 
 def lastmod_for(relpath):
@@ -327,5 +377,6 @@ def build_sitemap():
 if __name__ == "__main__":
     pages = write_pages()
     ensure_english_hreflang()
+    ensure_english_tool()
     build_sitemap()
     print(f"Generated {pages} translated pages, added hreflang to {len(SLUGS)} English pages, rebuilt sitemap.xml")

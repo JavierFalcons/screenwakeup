@@ -16,6 +16,7 @@ python3 scripts/generate_landing_pages.py   # run from repo root
 
 - Source of truth for landing-page copy is `scripts/landing_content.py` (`CONTENT[slug][lang]` dicts).
 - The script writes `<lang>/<slug>/index.html` for the 6 non-English languages, injects an idempotent hreflang block into the hand-written English landing pages, and rebuilds `sitemap.xml`.
+- It also puts the on/off button (`#swuTool`, words in `TOOL_TEXT`) into all 28 guides, the hand-written English ones included; what the button does lives in `/guide-tool.js`.
 - It covers **only** the 4 landing slugs: `prevent-teams-away`, `caffeine-alternative`, `keep-screen-awake-iphone`, `prevent-zoom-idle`. It does **not** touch the main app pages (`index.html` or `<lang>/index.html`).
 
 To preview locally, serve the directory (e.g. `python3 -m http.server`) and open `index.html` — nothing to compile.
