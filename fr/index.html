@@ -982,6 +982,38 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
   .hero .card-donate .donate-social { text-align:left !important; }
 }
 </style>
+<style id="swu-equal-2027">
+/* Title row across both columns; below it the tool card and the side column start and end on the same lines (the comment field takes up the slack).
+   The donation card has its own color, without motion; the power button stays the largest element. */
+:root, [data-theme="light"] { --don-bg:#E6E9F8; --don-line:#BFC6EA; --don-ink:#1E2A78; --don-text:#3A4065; --don-btn:#1E2A78; --don-btn-ink:#fff; }
+[data-theme="dark"] { --don-bg:#2A3270; --don-line:#5A66C4; --don-ink:#fff; --don-text:#D5DAF5; --don-btn:#FFB547; --don-btn-ink:#1B1F3B; }
+footer a { white-space:nowrap; }
+@media (max-width:899px) { .card-donate { background:var(--don-bg) !important; border:1.5px solid var(--don-line) !important; } .card-donate > h2#cdH2 { color:var(--don-ink) !important; } .card-donate > p#cdP { color:var(--don-text) !important; } .card-donate .cd-kofi { background:var(--don-btn) !important; color:var(--don-btn-ink) !important; box-shadow:none !important; } }
+@media (min-width:900px) {
+  .hero { align-items:stretch !important; grid-auto-rows:auto; }
+  .swu-col { display:contents; }
+  .hero > *, .hero > .swu-col > * { grid-column:1 / -1; }
+  .hero .tool-card { grid-column:1 !important; box-sizing:border-box; align-content:center; }
+  .hero #support { position:absolute; }
+  .hero > .swu-side { grid-column:2 !important; grid-row:auto !important; }
+  .hero .hero-sub { max-width:none !important; }
+  #secFeedback { min-height:0; }
+  #feedbackForm textarea { max-height:none; height:72px; min-height:72px !important; }
+  #secFeedback { padding:20px 24px !important; }
+  #feedbackForm label { font-size:13.5px; }
+  .hero h1 br { display:none; }
+  .hero .tool-card > #toggleBtn { width:clamp(188px,25vh,232px) !important; height:clamp(188px,25vh,232px) !important; margin-bottom:12px !important; }
+  .hero .tool-card > #toggleBtn::before { width:clamp(50px,7vh,66px) !important; height:clamp(50px,7vh,66px) !important; }
+  .hero .card-donate { background:var(--don-bg) !important; border:2px solid var(--don-line) !important; gap:0 !important; padding:22px !important; }
+  .hero .card-donate > h2#cdH2 { font-size:20px !important; line-height:1.25 !important; color:var(--don-ink) !important; }
+  .hero .card-donate > p#cdP { margin:8px 0 16px !important; color:var(--don-text) !important; }
+  .hero .card-donate #cdCustom { flex:1 1 100% !important; background:var(--surface) !important; border-color:color-mix(in srgb,var(--don-ink) 55%,transparent) !important; }
+  .hero .card-donate .cd-pay { flex:1 1 100% !important; max-width:none !important; margin:8px 0 0 !important; }
+  .hero .card-donate .cd-kofi { width:100%; box-sizing:border-box; font-size:15px !important; background:var(--don-btn) !important; color:var(--don-btn-ink) !important; box-shadow:none !important; }
+  .hero .card-donate .donate-social { display:none !important; }   /* the amount field already says it */
+}
+@media (min-width:900px) and (max-height:780px) { .hero { padding-top:20px !important; } }
+</style>
 </head>
 <body>
 
@@ -1014,7 +1046,7 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
 <section class="hero" aria-label="Tool">
   <div class="hero-tag" id="heroTag">Gratuit · Sans téléchargement · Sans compte</div>
   <div class="swu-tabs" role="tablist" aria-label="Mode"><button type="button" role="tab" id="tabAwake" aria-selected="true">Garder allumé</button><button type="button" role="tab" id="tabFocus" aria-selected="false">Minuteur de concentration</button></div>
-  <h1 id="heroH1">Gardez votre <span>Écran Actif</span><br>instantanément</h1>
+  <h1 id="heroH1">Gardez votre <span>Écran Actif</span> <br>instantanément</h1>
   <p class="hero-sub" id="heroSub">Empêchez votre écran de se mettre en veille. Fonctionne sur Windows, Mac, iPhone et Android — sans installation.</p>
 
   <div class="tool-card">
@@ -1282,6 +1314,7 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
   </p>
   <p style="margin-top:8px">
     <a href="#secFaq" id="footerFaq">FAQ</a>
+    &nbsp;·&nbsp;
     <a href="#support" id="footerSupport">Soutenir le projet</a>
     &nbsp;·&nbsp; © 2026 ScreenWakeUp.com
   </p>
@@ -1305,7 +1338,7 @@ body.swu-on .pip-card #pipBtn:not(.pip-on) { display:inline-flex !important; }
 const LANG = {
   en: {
     heroTag: "Free · No download · No account",
-    heroH1: `Keep Your <span>Screen Awake</span><br>Instantly`,
+    heroH1: `Keep Your <span>Screen Awake</span> <br>Instantly`,
     heroSub: "Prevent your screen from sleeping or locking. Works on Windows, Mac, iPhone and Android — no install needed.",
     cardOff: "Screen sleeping", cardOn: "Screen active",
     statusOff: "Press the button to keep your screen on",
@@ -1362,7 +1395,7 @@ const LANG = {
 
   es: {
     heroTag: "Gratis · Sin descarga · Sin cuenta",
-    heroH1: `Mantén tu <span>Pantalla Activa</span><br>al instante`,
+    heroH1: `Mantén tu <span>Pantalla Activa</span> <br>al instante`,
     heroSub: "Evita que tu pantalla se bloquee o entre en reposo. Funciona en Windows, Mac, iPhone y Android sin instalar nada.",
     cardOff: "Pantalla en reposo", cardOn: "Pantalla activa",
     statusOff: "Pulsa el botón para evitar que se bloquee",
@@ -1414,7 +1447,7 @@ const LANG = {
 
   pt: {
     heroTag: "Gratuito · Sem download · Sem conta",
-    heroH1: `Mantenha sua <span>Tela Ativa</span><br>instantaneamente`,
+    heroH1: `Mantenha sua <span>Tela Ativa</span> <br>instantaneamente`,
     heroSub: "Evite que a tela durma ou trave. Funciona no Windows, Mac, iPhone e Android — sem instalação.",
     cardOff:"Tela em repouso",cardOn:"Tela ativa",
     statusOff:"Pressione o botão para manter a tela ativa",
@@ -1466,7 +1499,7 @@ const LANG = {
 
   fr: {
     heroTag:"Gratuit · Sans téléchargement · Sans compte",
-    heroH1:`Gardez votre <span>Écran Actif</span><br>instantanément`,
+    heroH1:`Gardez votre <span>Écran Actif</span> <br>instantanément`,
     heroSub:"Empêchez votre écran de se mettre en veille. Fonctionne sur Windows, Mac, iPhone et Android — sans installation.",
     cardOff:"Écran en veille",cardOn:"Écran actif",
     statusOff:"Appuyez sur le bouton pour garder l'écran actif",
@@ -1528,7 +1561,7 @@ const LANG = {
 
   de: {
     heroTag:"Kostenlos · Kein Download · Kein Konto",
-    heroH1:`Bildschirm <span>wach halten</span><br>sofort`,
+    heroH1:`Bildschirm <span>wach halten</span> <br>sofort`,
     heroSub:"Verhindere, dass dein Bildschirm sperrt oder in den Standby geht. Funktioniert auf Windows, Mac, iPhone und Android — ohne Installation.",
     cardOff:"Bildschirm schläft",cardOn:"Bildschirm aktiv",
     statusOff:"Klicke den Button, um den Bildschirm wach zu halten",
@@ -2722,8 +2755,8 @@ hero.insertBefore(col, hero.firstChild);
 var raf = 0;
 function fit(){
   raf = 0;
-  var side = document.getElementById('swuSide'), wide = innerWidth >= 900;
   col.style.transform = ''; col.style.marginBottom = ''; col.style.width = '';
+  if(innerWidth >= 900) return;   // on computers the grid gives both columns the same height; nothing is scaled
   var bar = document.getElementById('cardDonateBlock'), reserve = 12;
   if(bar && getComputedStyle(bar).position === 'fixed') reserve += bar.getBoundingClientRect().height + 10;
   var top = col.getBoundingClientRect().top + scrollY, bottom = card.getBoundingClientRect().bottom + scrollY;
@@ -2733,14 +2766,6 @@ function fit(){
     col.style.width = (100 / s).toFixed(2) + '%';   // scaled down, the column still fills its place in the grid
     col.style.transform = 'scale(' + s.toFixed(3) + ')';
     col.style.marginBottom = (-(col.offsetHeight * (1 - s))).toFixed(0) + 'px';
-  }
-  // Both columns end on the same line; what opens later ("More options", install tip) doesn't stretch the comment box
-  var on = false; try{ on = active; }catch(_){}   // while the tool is on, the side column keeps the height it had
-  if(side && !wide) side.style.minHeight = '';
-  if(side && wide && !on){
-    var h = card.getBoundingClientRect().bottom - side.getBoundingClientRect().top, k = s || 1;
-    ['morePanel', 'swuInstall'].forEach(function(id){ var x = document.getElementById(id); if(x && !x.hidden) h -= x.getBoundingClientRect().height + 12 * k; });
-    side.style.minHeight = Math.round(h) + 'px';
   }
 }
 function req(){ if(!raf) raf = requestAnimationFrame(fit); }
